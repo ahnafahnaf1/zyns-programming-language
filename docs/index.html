@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zyns — Python-Style Language & Native Desktop UI Engine</title>
+  <link rel="icon" type="image/png" href="./zyns_icon.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #0d0f14;
+      --surface: #151922;
+      --surface-2: #1b202c;
+      --border: #262d3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.12), transparent 45%),
+                  radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(13, 15, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--emerald), #059669); color: #051610; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 46px;
+      line-height: 1.14;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+    .hero p { font-size: 17px; color: var(--muted); margin: 0 0 28px; max-width: 540px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .sub-note { font-size: 12.5px; color: #6b7280; }
+
+    /* Code Card */
+    .code-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: #374151; }
+    pre {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      color: #e5e7eb;
+      line-height: 1.55;
+    }
+    .kw { color: #34d399; }
+    .str { color: #fbbf24; }
+    .tag { color: #38bdf8; }
+
+    /* Features */
+    .section { padding: 56px 0; }
+    .section-title { font-size: 30px; margin: 0 0 10px; }
+    .section-sub { color: var(--muted); margin: 0 0 32px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .feat h3 { margin: 0 0 8px; font-size: 17px; color: #fff; }
+    .feat p { margin: 0; font-size: 14px; color: var(--muted); }
+    .feat-tag { font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 8px; display: block; }
+
+    /* Quickstart */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+    .cmd {
+      margin-top: 10px;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #6ee7b7;
+    }
+
+    /* Download Banner */
+    .dl-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 182, 212, 0.10));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 18px;
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .dl-box h2 { margin: 0 0 8px; font-size: 26px; }
+    .dl-box p { margin: 0; color: var(--muted); max-width: 580px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 0 36px; }
+      h1 { font-size: 34px; }
+      .grid-3, .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="#">
+      <img src="./zyns_icon.png" alt="Zyns Logo" />
+      <span>ZYNS</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#download">Download</a>
+      <a class="btn btn-primary" href="./zyns-installer.exe" download="zyns-installer.exe">Download Installer</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="badge">ZYNS v3.0 // VM + WEBVIEW2 UI + SQLITE</span>
+      <h1>Build Native Desktop Apps &amp; CLI Tools in One File.</h1>
+      <p>
+        Zyns is a Python-inspired bytecode language with built-in SQLite, REST HTTP,
+        async <code>spawn()</code>, WebView2 HTML5/CSS3 UI, live hot-reload, and a single-command <code>.exe</code> bundler.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./zyns-installer.exe" download="zyns-installer.exe">
+          Download Zyns Installer (.exe)
+        </a>
+        <a class="btn btn-outline" href="#quickstart">Get Started</a>
+      </div>
+      <div class="sub-note">
+        Windows 10/11 (x64) &bull; Instant direct download &bull; Auto-configures PATH, ZYNS_HOME &amp; .zyns file icons
+      </div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>index.ui.zyns</span>
+      </div>
+      <pre><span class="tag">&lt;div id="card"&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>Zyns Counter<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;button id="btn"&gt;</span>Click Me<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;text id="lbl"&gt;</span>Count: 0<span class="tag">&lt;/text&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;zyns&gt;</span>
+count = 0
+
+<span class="kw">def</span> on_click():
+    count = count + 1
+    #lbl.text = f<span class="str">"Count: {count}"</span>
+
+#btn.click(on_click)
+<span class="tag">&lt;/zyns&gt;</span></pre>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <h2 class="section-title">Everything Built In</h2>
+    <p class="section-sub">Zero Node.js or Python runtime required. Ship fast with batteries included.</p>
+    <div class="grid-3">
+      <div class="feat">
+        <span class="feat-tag">UI ENGINE</span>
+        <h3>WebView2 + Browser Fallback</h3>
+        <p>Full HTML5, CSS3, Flexbox/Grid, <code>@media</code> queries, 2D Canvas, and automatic browser fallback on Linux/macOS.</p>
+      </div>
+      <div class="feat">
+        <span class="feat-tag">DATA &amp; NETWORK</span>
+        <h3>SQLite, REST HTTP &amp; JSON</h3>
+        <p>Pure-Go SQLite (<code>db_open</code>, <code>db_query</code>), HTTP client, and native JSON parsing out of the box.</p>
+      </div>
+      <div class="feat">
+        <span class="feat-tag">DEVELOPER EXPERIENCE</span>
+        <h3>Hot-Reload &amp; Step-Debugger</h3>
+        <p>Save any file during <code>zyns start</code> for instant live reload, or debug CLI scripts with <code>zyns --debug</code>.</p>
+      </div>
+      <div class="feat">
+        <span class="feat-tag">LANGUAGE</span>
+        <h3>Pythonic &amp; Modern</h3>
+        <p>Indentation syntax, <code>try/except/raise</code>, <code>f-strings</code>, <code>lambda</code>, type methods, and thread-safe <code>spawn()</code>.</p>
+      </div>
+      <div class="feat">
+        <span class="feat-tag">DISTRIBUTION</span>
+        <h3>Single-File .exe Bundler</h3>
+        <p>Package multi-folder projects (<code>zyns.json</code>, UI, assets) into a standalone executable with <code>zyns build</code>.</p>
+      </div>
+      <div class="feat">
+        <span class="feat-tag">NATIVE OS</span>
+        <h3>File Dialogs &amp; Win32 FFI</h3>
+        <p>Built-in <code>pick_file()</code>, <code>save_file_dialog()</code>, shell execution, and direct <code>win_dll_call()</code> access.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart" class="section">
+    <h2 class="section-title">Quick Start in 30 Seconds</h2>
+    <p class="section-sub">Run the installer, then scaffold and launch your first desktop app.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Initialize Project</h3>
+        <p style="color:var(--muted);font-size:14px;margin:0;">Creates <code>zyns.json</code> and starter <code>index.ui.zyns</code>.</p>
+        <div class="cmd">zyns init</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Run with Hot-Reload</h3>
+        <p style="color:var(--muted);font-size:14px;margin:0;">Launches WebView2 UI and reloads automatically on save.</p>
+        <div class="cmd">zyns start</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Build Standalone .exe</h3>
+        <p style="color:var(--muted);font-size:14px;margin:0;">Bundles your entire project into <code>dist/&lt;app&gt;.exe</code>.</p>
+        <div class="cmd">zyns build</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="dl-box">
+      <div>
+        <h2>Ready to build with Zyns?</h2>
+        <p>
+          Download the official Windows installer (~22 MB). It installs <code>zyns.exe</code>,
+          sets <code>ZYNS_HOME</code> &amp; <code>PATH</code>, registers <code>.zyns</code> / <code>.ui.zyns</code> file icons,
+          and installs the VS Code / Antigravity extension.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="./zyns-installer.exe" download="zyns-installer.exe">
+        Download zyns-installer.exe
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Zyns Programming Language &bull; Open Source on GitHub
+  </div>
+</footer>
+
+</body>
+</html>
