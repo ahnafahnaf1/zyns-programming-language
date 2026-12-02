@@ -1,0 +1,6 @@
+*.exe
+*.db
+dist/
+zyns_modules/
+zyns_master_audit.txt
+installer/payload/zyns.exe

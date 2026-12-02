@@ -1,0 +1,74 @@
+{
+  "Zyns Function": {
+    "scope": "zyns,html",
+    "prefix": "def",
+    "body": ["def ${1:name}(${2:args}):", "\t${0:pass}"],
+    "description": "Define a Zyns function"
+  },
+  "Zyns Try/Except": {
+    "scope": "zyns,html",
+    "prefix": "try",
+    "body": ["try:", "\t${1:# code}", "except ${2:err}:", "\tprint(${2:err})"],
+    "description": "Zyns try/except error handler"
+  },
+  "Zyns SQLite Open": {
+    "scope": "zyns,html",
+    "prefix": "db_open",
+    "body": ["db_open(\"${1:app.db}\")"],
+    "description": "Open a pure-Go SQLite database"
+  },
+  "Zyns SQLite Query": {
+    "scope": "zyns,html",
+    "prefix": "db_query",
+    "body": ["${1:rows} = db_query(\"${2:SELECT * FROM table}\", [${3}])"],
+    "description": "Query SQLite database and return list of dicts"
+  },
+  "Zyns SQLite Exec": {
+    "scope": "zyns,html",
+    "prefix": "db_exec",
+    "body": ["db_exec(\"${1:INSERT INTO table (col) VALUES (?)}\", [${2:val}])"],
+    "description": "Execute SQLite statement"
+  },
+  "Zyns HTTP GET": {
+    "scope": "zyns,html",
+    "prefix": "http_get",
+    "body": ["${1:res} = http_get(\"${2:https://api.example.com}\")", "if ${1:res}[\"ok\"]:", "\tdata = json_parse(${1:res}[\"body\"])"],
+    "description": "Fetch REST API with http_get and parse JSON"
+  },
+  "Zyns Background Spawn": {
+    "scope": "zyns,html",
+    "prefix": "spawn",
+    "body": ["spawn(${1:worker_fn})"],
+    "description": "Run a Zyns function asynchronously in the background"
+  },
+  "Zyns UI Refresh": {
+    "scope": "zyns,html",
+    "prefix": "ui_refresh",
+    "body": ["ui_refresh()"],
+    "description": "Re-evaluate <for> and <if> blocks in the UI"
+  },
+  "Zyns Canvas Rect": {
+    "scope": "zyns,html",
+    "prefix": "canvas_rect",
+    "body": ["canvas_rect(\"${1:canvas_id}\", ${2:10}, ${3:10}, ${4:50}, ${5:50}, \"${6:#10b981}\")"],
+    "description": "Draw a filled rectangle on a <canvas>"
+  },
+  "Zyns UI Click Binding": {
+    "scope": "zyns,html",
+    "prefix": "click",
+    "body": ["#${1:btn_id}.click(${2:handler_fn})"],
+    "description": "Bind a click handler to a UI element by ID"
+  },
+  "Zyns UI For Loop": {
+    "scope": "zyns,html",
+    "prefix": "for-ui",
+    "body": ["<for each=\"${1:item}\" in=\"${2:items}\">", "\t${0}", "</for>"],
+    "description": "Zyns dynamic <for> template block"
+  },
+  "Zyns UI If Block": {
+    "scope": "zyns,html",
+    "prefix": "if-ui",
+    "body": ["<if cond=\"${1:condition}\">", "\t${0}", "</if>"],
+    "description": "Zyns conditional <if> template block"
+  }
+}

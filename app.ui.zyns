@@ -1,0 +1,498 @@
+<div id="viewport">
+    <div id="shell_grid">
+        <!-- Left Panel: Cyber-Vault Visual & Live CPU Canvas -->
+        <div id="hero_panel">
+            <div id="brand_row">
+                <icon id="ic_brand" icon="star"></icon>
+                <text id="brand_name">ZYNS // NEXUS GATEWAY</text>
+            </div>
+
+            <text id="hero_headline">Zero-Trust Enclave Access</text>
+            <text id="hero_sub">Pure CPU-rendered authentication portal with live cryptographic entropy visualization.</text>
+
+            <canvas id="auth_canvas"></canvas>
+
+            <div id="env_box">
+                <text id="lbl_env">Target Enclave</text>
+                <select id="sel_env">
+                    <option value="Production Vault (US-East)">Production Vault (US-East)</option>
+                    <option value="Staging Cluster (EU-West)">Staging Cluster (EU-West)</option>
+                    <option value="Local Hardware Enclave">Local Hardware Enclave</option>
+                </select>
+            </div>
+
+            <div id="meter_box">
+                <div id="meter_head">
+                    <text id="lbl_sec">Passkey Entropy</text>
+                    <text id="lbl_sec_val">Standby</text>
+                </div>
+                <progress id="sec_meter" value="25" max="100"></progress>
+            </div>
+
+            <div id="hero_footer">
+                <button id="btn_reseed">Re-seed Visual</button>
+                <button id="btn_demo">Fill Demo User</button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Login Card -->
+        <div id="auth_card">
+            <text id="card_badge">ENCRYPTED SESSION // TLS 1.3</text>
+            <text id="card_title">Operator Sign In</text>
+            <text id="card_desc">Enter your enclave credentials to unlock the workspace.</text>
+
+            <text id="lbl_method">Authentication Method</text>
+            <select id="sel_method">
+                <option value="Passkey">Passkey &amp; Identity</option>
+                <option value="Hardware">Hardware Security Key</option>
+                <option value="Token">Zero-Knowledge Token</option>
+            </select>
+
+            <text id="lbl_user">Operator Identity</text>
+            <input id="inp_user" type="text" placeholder="operator@zyns.dev"></input>
+
+            <text id="lbl_pass">Master Passkey</text>
+            <input id="inp_pass" type="password" placeholder="Enter your secret passkey..."></input>
+
+            <div id="options_row">
+                <button id="chk_remember" type="check">Keep session unlocked</button>
+                <button id="btn_forgot">Recovery Key?</button>
+            </div>
+
+            <button id="btn_login">Unlock Enclave</button>
+
+            <if cond="has_error">
+                <div id="err_box">
+                    <icon id="ic_err" icon="close"></icon>
+                    <text id="lbl_err">Invalid credentials. Check identity and passkey.</text>
+                </div>
+            </if>
+
+            <if cond="is_authed">
+                <div id="ok_box">
+                    <icon id="ic_ok" icon="check"></icon>
+                    <text id="lbl_ok">Access Granted! Enclave unlocked.</text>
+                </div>
+            </if>
+
+            <text id="hint_text">Demo: admin@zyns.dev / zyns2026 (or any 6+ char passkey)</text>
+        </div>
+    </div>
+</div>
+
+<!-- Recovery Modal -->
+<modal id="recovery_modal">
+    <text id="rec_title">Enclave Recovery &amp; Diagnostics</text>
+    <text id="rec_body">Loading host enclave details...</text>
+    <input id="inp_recovery" type="text" placeholder="Enter 12-word recovery seed..."></input>
+    <div id="rec_actions">
+        <button id="btn_rec_verify">Verify Seed</button>
+        <button id="btn_rec_close">Cancel</button>
+    </div>
+</modal>
+
+<!-- Welcome Modal -->
+<modal id="welcome_modal">
+    <text id="wel_title">Enclave Unlocked</text>
+    <text id="wel_body">Session initialized.</text>
+    <button id="btn_wel_close">Continue to Workspace</button>
+</modal>
+
+<style>
+#viewport {
+    padding: 28px 32px;
+    background: #121216;
+}
+#shell_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+@media (max-width: 780px) {
+    #shell_grid {
+        grid-template-columns: 1fr;
+    }
+}
+#hero_panel {
+    background: #181a20;
+    border: 1px solid #262936;
+    border-radius: 16px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+#brand_row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+#ic_brand {
+    width: 24px;
+    height: 24px;
+    color: #10b981;
+}
+#brand_name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #10b981;
+}
+#hero_headline {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+}
+#hero_sub {
+    font-size: 13px;
+    color: #9ca3af;
+}
+#auth_canvas {
+    width: 100%;
+    height: 175px;
+    background: #101217;
+    border: 1px solid #262936;
+    border-radius: 12px;
+}
+#env_box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#lbl_env {
+    font-size: 12px;
+    color: #9ca3af;
+}
+#sel_env {
+    width: 100%;
+    background: #12141a;
+    border: 1px solid #2e3242;
+    border-radius: 8px;
+}
+#meter_box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#meter_head {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+#lbl_sec {
+    font-size: 12px;
+    color: #9ca3af;
+}
+#lbl_sec_val {
+    font-size: 12px;
+    color: #06b6d4;
+}
+#sec_meter {
+    width: 100%;
+}
+#hero_footer {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+#btn_reseed {
+    flex: 1;
+    background: #232633;
+    color: #e5e7eb;
+    border: 1px solid #32374a;
+}
+#btn_demo {
+    flex: 1;
+    background: #152b29;
+    color: #10b981;
+    border: 1px solid #1f4d43;
+}
+#auth_card {
+    background: #1b1d24;
+    border: 1px solid #2a2e3d;
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+#card_badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #06b6d4;
+}
+#card_title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+}
+#card_desc {
+    font-size: 13px;
+    color: #9ca3af;
+    margin: 0 0 6px 0;
+}
+#lbl_method {
+    font-size: 12px;
+    color: #d1d5db;
+}
+#sel_method {
+    width: 100%;
+    background: #12141a;
+    border: 1px solid #2e3242;
+    border-radius: 8px;
+}
+#lbl_user {
+    font-size: 12px;
+    color: #d1d5db;
+}
+#inp_user {
+    width: 100%;
+    background: #12141a;
+    border: 1px solid #2e3242;
+    border-radius: 8px;
+    color: #ffffff;
+}
+#lbl_pass {
+    font-size: 12px;
+    color: #d1d5db;
+}
+#inp_pass {
+    width: 100%;
+    background: #12141a;
+    border: 1px solid #2e3242;
+    border-radius: 8px;
+    color: #ffffff;
+}
+#options_row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+#chk_remember {
+    font-size: 13px;
+    color: #d1d5db;
+}
+#btn_forgot {
+    background: #1b1d24;
+    color: #06b6d4;
+    padding: 6px 10px;
+    font-size: 13px;
+}
+#btn_login {
+    width: 100%;
+    background: #10b981;
+    color: #07130f;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 10px;
+}
+#err_box {
+    background: #2b161a;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+#ic_err {
+    width: 18px;
+    height: 18px;
+    color: #ef4444;
+}
+#lbl_err {
+    font-size: 13px;
+    color: #fca5a5;
+}
+#ok_box {
+    background: #122a23;
+    border: 1px solid #065f46;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+#ic_ok {
+    width: 18px;
+    height: 18px;
+    color: #10b981;
+}
+#lbl_ok {
+    font-size: 13px;
+    color: #6ee7b7;
+}
+#hint_text {
+    font-size: 12px;
+    color: #6b7280;
+}
+#rec_title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+}
+#rec_body {
+    font-size: 13px;
+    color: #d1d5db;
+}
+#inp_recovery {
+    width: 100%;
+    background: #14161d;
+    border: 1px solid #32374a;
+    border-radius: 8px;
+}
+#rec_actions {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+#btn_rec_verify {
+    flex: 1;
+    background: #06b6d4;
+    color: #081318;
+    font-weight: 700;
+}
+#btn_rec_close {
+    flex: 1;
+    background: #2b2e3b;
+    color: #e5e7eb;
+}
+#wel_title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #10b981;
+}
+#wel_body {
+    font-size: 14px;
+    color: #e5e7eb;
+}
+#btn_wel_close {
+    width: 100%;
+    background: #10b981;
+    color: #07130f;
+    font-weight: 700;
+}
+</style>
+
+<zyns>
+has_error = False
+is_authed = False
+seed_step = 1
+
+def draw_security_crest(step, unlocked):
+    canvas_clear("auth_canvas")
+    # Background grid lines
+    canvas_line("auth_canvas", 20, 44, 400, 44, "#1e222d")
+    canvas_line("auth_canvas", 20, 88, 400, 88, "#1e222d")
+    canvas_line("auth_canvas", 20, 132, 400, 132, "#1e222d")
+
+    cx = 110
+    cy = 88
+    ring_col = "#06b6d4"
+    core_col = "#10b981"
+    if unlocked:
+        ring_col = "#10b981"
+        core_col = "#34d399"
+
+    # Outer & inner orbital nodes
+    canvas_circle("auth_canvas", cx, cy, 52, "#1c2331")
+    canvas_circle("auth_canvas", cx, cy, 34, ring_col)
+    canvas_circle("auth_canvas", cx, cy, 18, "#101217")
+    canvas_circle("auth_canvas", cx, cy, 9, core_col)
+
+    # Dynamic entropy bars on the right side of canvas
+    b1 = (step * 29) % 70 + 25
+    b2 = (step * 43) % 70 + 25
+    b3 = (step * 61) % 70 + 25
+    b4 = (step * 37) % 70 + 25
+
+    canvas_rect("auth_canvas", 210, 140 - b1, 26, b1, "#10b981")
+    canvas_rect("auth_canvas", 248, 140 - b2, 26, b2, "#06b6d4")
+    canvas_rect("auth_canvas", 286, 140 - b3, 26, b3, "#6366f1")
+    canvas_rect("auth_canvas", 324, 140 - b4, 26, b4, "#f59e0b")
+
+    # Baseline
+    canvas_line("auth_canvas", 200, 142, 365, 142, "#374151")
+
+def reseed_visual():
+    seed_step = seed_step + 1
+    draw_security_crest(seed_step, is_authed)
+    entropy = 40 + ((seed_step * 17) % 55)
+    #sec_meter.value = entropy
+    #lbl_sec_val.text = "Entropy " + str(entropy) + "%"
+
+def fill_demo_user():
+    #inp_user.value = "admin@zyns.dev"
+    #inp_pass.value = "zyns2026"
+    #sec_meter.value = 92
+    #lbl_sec_val.text = "Strong (92%)"
+    has_error = False
+    ui_refresh()
+
+def attempt_login():
+    user = #inp_user.value
+    pwd = #inp_pass.value
+    env_name = #sel_env.value
+    method = #sel_method.value
+    remember = #chk_remember.checked
+
+    if len(user) < 3 or len(pwd) < 6:
+        has_error = True
+        is_authed = False
+        #sec_meter.value = 18
+        #lbl_sec_val.text = "Rejected"
+        ui_refresh()
+        return
+
+    has_error = False
+    is_authed = True
+    #sec_meter.value = 100
+    #lbl_sec_val.text = "Verified 100%"
+    draw_security_crest(seed_step + 3, True)
+
+    rem_txt = "No"
+    if remember:
+        rem_txt = "Yes (24h)"
+
+    #wel_body.text = "Operator: " + user + "\nEnclave: " + env_name + "\nMethod: " + method + "\nPersist Session: " + rem_txt
+    #welcome_modal.visible = True
+    ui_refresh()
+
+def open_recovery():
+    info = sys_info()
+    #rec_body.text = "Host: " + info["hostname"] + " (" + info["os"] + "/" + info["arch"] + ")\nEnter your recovery seed to reset passkey."
+    #recovery_modal.visible = True
+
+def verify_recovery():
+    phrase = #inp_recovery.value
+    if len(phrase) > 4:
+        #inp_pass.value = "zyns2026"
+        #recovery_modal.visible = False
+        #lbl_sec_val.text = "Seed Accepted"
+        ui_refresh()
+
+def close_recovery():
+    #recovery_modal.visible = False
+
+def close_welcome():
+    #welcome_modal.visible = False
+
+# Initial render
+draw_security_crest(seed_step, False)
+
+# Event Bindings
+#btn_reseed.click(reseed_visual)
+#btn_demo.click(fill_demo_user)
+#btn_login.click(attempt_login)
+#btn_forgot.click(open_recovery)
+#btn_rec_verify.click(verify_recovery)
+#btn_rec_close.click(close_recovery)
+#btn_wel_close.click(close_welcome)
+</zyns>

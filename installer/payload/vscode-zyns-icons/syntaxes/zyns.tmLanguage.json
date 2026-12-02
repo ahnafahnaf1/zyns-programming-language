@@ -1,0 +1,14 @@
+{
+  "scopeName": "source.zyns",
+  "name": "Zyns",
+  "patterns": [
+    { "name": "comment.line.number-sign.zyns", "match": "#(?![a-zA-Z0-9_-]+\\.).*$" },
+    { "name": "entity.name.tag.zyns-ui", "match": "#[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_]+" },
+    { "name": "string.quoted.double.zyns", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.zyns", "match": "\\\\." }] },
+    { "name": "string.quoted.single.zyns", "begin": "'", "end": "'", "patterns": [{ "name": "constant.character.escape.zyns", "match": "\\\\." }] },
+    { "name": "keyword.control.zyns", "match": "\\b(if|elif|else|while|for|in|break|continue|def|return|class|import|try|except|raise|and|or|not)\\b" },
+    { "name": "constant.language.zyns", "match": "\\b(True|False|None)\\b" },
+    { "name": "support.function.builtin.zyns", "match": "\\b(print|input|time|int|float|str|len|append|range|json_parse|json_stringify|http_get|http_post|http_put|http_delete|read_file|write_file|append_file|file_exists|delete_file|list_dir|db_open|db_exec|db_query|sys_exec|sys_info|env_get|env_set|win_dll_call|sleep|spawn|ui_refresh|canvas_clear|canvas_rect|canvas_circle|canvas_line)\\b" },
+    { "name": "constant.numeric.zyns", "match": "\\b[0-9]+(\\.[0-9]+)?\\b" }
+  ]
+}

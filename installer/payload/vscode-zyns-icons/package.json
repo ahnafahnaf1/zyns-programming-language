@@ -1,0 +1,48 @@
+{
+  "name": "zyns-icons",
+  "displayName": "Zyns Language & Icons",
+  "description": "Custom Zyns green Z file icon, syntax highlighting, and autocomplete snippets for .zyns and .ui.zyns",
+  "version": "1.1.0",
+  "publisher": "zyns",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes",
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "zyns",
+        "aliases": ["Zyns", "zyns"],
+        "extensions": [".zyns", ".ui.zyns"]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zyns",
+        "scopeName": "source.zyns",
+        "path": "./syntaxes/zyns.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "zyns",
+        "path": "./snippets/zyns.code-snippets"
+      },
+      {
+        "language": "html",
+        "path": "./snippets/zyns.code-snippets"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "zyns-icons",
+        "label": "Zyns Icons",
+        "path": "./zyns-icon-theme.json"
+      }
+    ]
+  }
+}

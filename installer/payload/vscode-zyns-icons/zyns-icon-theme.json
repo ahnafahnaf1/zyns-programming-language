@@ -1,0 +1,14 @@
+{
+  "iconDefinitions": {
+    "zyns_file": {
+      "iconPath": "./icons/zyns-logo.svg"
+    }
+  },
+  "fileExtensions": {
+    "zyns": "zyns_file",
+    "ui.zyns": "zyns_file"
+  },
+  "languageIds": {
+    "zyns": "zyns_file"
+  }
+}
