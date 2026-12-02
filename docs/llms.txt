@@ -1,0 +1,219 @@
+# ZYNS PROGRAMMING LANGUAGE — COMPLETE AI DEVELOPER SPECIFICATION (v3.0)
+# Feed this file to any AI assistant (ChatGPT, Claude, Gemini, Antigravity) so it can write 100% valid Zyns CLI (.zyns) and Desktop UI (.ui.zyns) applications.
+
+================================================================
+1. PURPOSE & ARCHITECTURE
+================================================================
+Zyns is a Python-inspired, bytecode-interpreted programming language and native desktop UI framework written in Go.
+- Purpose: Build Windows desktop applications (.ui.zyns) and CLI automation scripts (.zyns) in a single lightweight runtime with zero Node.js or Python installation required.
+- Execution Pipeline:
+  1. Source (.zyns) -> Indentation Lexer -> AST Parser -> Bytecode Compiler -> Stack-Based Virtual Machine.
+  2. UI Files (.ui.zyns) -> Split into HTML markup, <style> CSS, and <zyns> script -> Preprocessed -> Executed on Zyns VM -> Rendered in Microsoft Edge WebView2 (Windows) or automatic local HTTP + Browser fallback (Linux/macOS/systems without WebView2).
+
+================================================================
+2. FILE TYPES & PROJECT STRUCTURE
+================================================================
+- .zyns       : CLI script executed by the Zyns VM (`zyns script.zyns`)
+- .ui.zyns    : Native Desktop UI app (`zyns app.ui.zyns`)
+- zyns.json   : Project manifest created by `zyns init` and run by `zyns start` / `zyns build`
+
+Example zyns.json:
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "entry": "index.ui.zyns",
+  "watch": true,
+  "window": {
+    "title": "My App",
+    "width": 1080,
+    "height": 720,
+    "resizable": true,
+    "icon": "assets/app.ico"
+  },
+  "build": {
+    "output": "dist/my-app.exe"
+  }
+}
+
+CLI Commands:
+- `zyns init`                  -> Creates zyns.json (entry: index.ui.zyns) & starter index.ui.zyns
+- `zyns start`                 -> Runs project from zyns.json with automatic live hot-reload on file save
+- `zyns build`                 -> Bundles entire project folder into a single standalone .exe in dist/
+- `zyns install <url> [name]`  -> Downloads .zyns module into zyns_modules/
+- `zyns <file.zyns>`           -> Runs CLI script
+- `zyns --debug <file.zyns>`   -> Interactive step-debugger (commands: n, c, b <line>, p <var>, vars, q)
+- `zyns <file.ui.zyns>`        -> Launches UI app
+- `zyns --watch <file.ui.zyns>`-> Launches UI app with hot-reload
+- `zyns repl`                  -> Interactive >>> REPL
+- `zyns check <file>`          -> Syntax check
+- `zyns lsp`                   -> JSON-RPC Language Server over stdio
+
+================================================================
+3. CORE LANGUAGE SYNTAX & RULES (CRITICAL FOR AI)
+================================================================
+Zyns uses Python-style indentation (4 spaces recommended).
+Keywords: if, elif, else, while, for, in, break, continue, def, return, class, import, try, except, raise, lambda, and, or, not, True, False, None.
+
+Data Types:
+- Numbers (float64): `x = 10`, `pi = 3.14`
+- Strings: `"hello"`, `'world'`, f-strings: `f"Hello {name}, total={x + 1}"`
+- Booleans: `True`, `False`
+- Null: `None`
+- Lists: `nums = [1, 2, 3]` (0-indexed: `nums[0]`)
+- Dicts: `user = {"name": "Alice", "age": 25}` (access: `user["name"]`)
+- Classes: `class Foo:` with `def __init__(self, ...):` and `self.field = ...`
+
+IMPORTANT SYNTAX RULES:
+1. NO `pass` keyword — every block (`def`, `if`, `for`, `class`, `try`) must have at least one statement.
+2. NO `list comprehensions` (`[x for x in y]`), NO `+=` / `-=` operators (use `x = x + 1`).
+3. NO `nonlocal` / `global` keywords — top-level variables assigned before a `def` are automatically resolved as GlobalScope when assigned inside `def`!
+4. Lambda syntax: `fn = lambda a, b: a + b`
+5. Error handling:
+   try:
+       raise "error message"
+   except err:
+       print(err)
+6. Module import: `import "utils.zyns"` or `import "mylib"` (searches relative to script dir and `zyns_modules/`).
+
+================================================================
+4. BUILT-IN TYPE METHODS
+================================================================
+String methods:
+- s.upper(), s.lower(), s.strip(), s.trim()
+- s.split(sep) -> ZynsList
+- s.replace(old, new) -> string
+- s.contains(sub) -> bool
+- s.startswith(prefix) -> bool
+- s.endswith(suffix) -> bool
+- sep.join(list) -> string
+
+List methods:
+- lst.append(val)
+- lst.pop() -> last item
+- lst.join(sep) -> string
+
+Dict methods:
+- d.keys() -> ZynsList
+- d.values() -> ZynsList
+- d.has(key) -> bool
+
+================================================================
+5. BUILT-IN FUNCTIONS
+================================================================
+Core:
+- print(args...)
+- input(prompt) -> string
+- time() -> float (Unix seconds)
+- int(v), float(v), str(v)
+- len(str_or_list_or_dict) -> number
+- append(list, val)
+- range(end) / range(start, end) / range(start, end, step) -> list
+
+Concurrency:
+- sleep(ms) -> pauses current thread for milliseconds
+- spawn(fn) -> runs zero-arg function `fn` asynchronously in a background goroutine (globals are mutex-protected)
+
+SQLite Database (pure-Go modernc.org/sqlite):
+- db_open(path) -> bool
+- db_exec(sql, [params_list]) -> bool
+- db_query(sql, [params_list]) -> list of dicts
+
+HTTP & JSON:
+- http_get(url, [headers_dict]) -> {"status": num, "body": str, "error": str, "ok": bool}
+- http_post(url, body_str_or_dict, [headers_dict]) -> response dict
+- http_put(url, body_str_or_dict, [headers_dict]) -> response dict
+- http_delete(url, [headers_dict]) -> response dict
+- json_parse(json_str) -> dict/list/primitive
+- json_stringify(val) -> json_str
+
+File I/O:
+- read_file(path) -> string
+- write_file(path, content) -> bool
+- append_file(path, content) -> bool
+- file_exists(path) -> bool
+- delete_file(path) -> bool
+- list_dir(path) -> list of filename strings
+
+OS & Low-Level System:
+- sys_exec(cmd_str) -> {"output": str, "ok": bool}
+- sys_info() -> {"os": str, "arch": str, "cpus": num, "hostname": str, "cwd": str}
+- env_get(key) -> string
+- env_set(key, val) -> bool
+- win_dll_call(dll_name, proc_name, [args_list]) -> number (Windows only, returns -1 on non-Windows)
+
+================================================================
+6. DESKTOP UI ENGINE (.ui.zyns)
+================================================================
+A .ui.zyns file has 3 parts:
+1. HTML markup (all HTML5 tags supported, plus <text>, <scroll>, <grid>, <modal>, <icon icon="star|check|close|search">, <button type="check">, <for>, <if>).
+2. <style>...</style> or <style src="file.css"/> (full CSS3, Flexbox, Grid, @media queries, CSS variables).
+3. <zyns>...</zyns> or <zyns src="file.zyns"/>.
+
+VM-to-DOM Bindings (inside <zyns>):
+- `#id.click(handler_fn)` -> Binds click event on element `id` to `def handler_fn():` (takes 0 arguments)
+- `#id.text = val`        -> Sets textContent
+- `#id.value = val`       -> Sets input/textarea/select/progress value
+- `#id.checked = True`    -> Sets checkbox state
+- `#id.visible = True`    -> Shows/hides element or <modal>
+- `#id.value` / `#id.text` / `#id.checked` / `#id.visible` -> Reads current live DOM state
+- `ui_refresh()`          -> Re-evaluates <for> and <if> blocks against VM globals while preserving input/canvas state
+
+Dynamic Template Tags (in HTML):
+- `<for each="item" in="rows"> ... {index} ... {item.field} ... </for>`
+- `<if cond="has_items"> ... </if>` or `<if cond="not has_items"> ... </if>` (supports nested <for> and <if> and dotted conditions like `item.active`)
+
+UI-Only Builtins:
+- canvas_clear(id)
+- canvas_rect(id, x, y, w, h, color)
+- canvas_circle(id, cx, cy, r, color)
+- canvas_line(id, x1, y1, x2, y2, color)
+- pick_file() -> selected file path string (or "")
+- save_file_dialog() -> selected save path string (or "")
+- win_set_title(title)
+- win_resize(width, height)
+- win_close()
+
+Local Assets:
+- Relative paths like `<img src="assets/logo.png">` are served automatically via a built-in local HTTP asset server.
+
+================================================================
+7. COMPLETE EXAMPLE (.ui.zyns)
+================================================================
+<div id="app">
+    <h2 id="title">Task Manager</h2>
+    <div id="row">
+        <input id="inp_task" type="text" placeholder="New task..." />
+        <button id="btn_add">Add</button>
+    </div>
+    <for each="t" in="tasks">
+        <div class="item">{index}: {t.title}</div>
+    </for>
+</div>
+
+<style>
+#app { max-width: 500px; margin: 30px auto; padding: 20px; background: #1a1d24; border-radius: 12px; }
+#row { display: flex; gap: 10px; margin-bottom: 14px; }
+#inp_task { flex: 1; }
+#btn_add { background: #10b981; color: #051610; font-weight: 700; }
+.item { padding: 8px 12px; background: #101217; border-radius: 6px; margin-top: 6px; }
+</style>
+
+<zyns>
+db_open("tasks.db")
+db_exec("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT)")
+tasks = []
+
+def load_tasks():
+    tasks = db_query("SELECT id, title FROM tasks ORDER BY id DESC")
+    ui_refresh()
+
+def add_task():
+    txt = #inp_task.value.strip()
+    if txt != "":
+        db_exec("INSERT INTO tasks (title) VALUES (?)", [txt])
+        #inp_task.value = ""
+        load_tasks()
+
+load_tasks()
+#btn_add.click(add_task)
+</zyns>

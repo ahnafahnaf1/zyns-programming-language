@@ -173,8 +173,10 @@
   </a>
   <div class="nav-right">
     <a href="./index.html">Home</a>
+    <a href="#purpose">Purpose</a>
     <a href="#install">Install</a>
     <a href="#az">A–Z Reference</a>
+    <a class="btn-dl" style="background:var(--surface-2);color:var(--cyan);border:1px solid var(--border);" href="./llms.txt" download="zyns-ai-context.txt">AI Context (llms.txt)</a>
     <a class="btn-dl" href="./zyns-installer.exe" download="zyns-installer.exe">Download Installer</a>
   </div>
 </nav>
@@ -185,6 +187,7 @@
 
     <div class="side-group">
       <div class="side-title">Getting Started</div>
+      <a class="side-link" href="#purpose">0. Purpose &amp; How Zyns Works</a>
       <a class="side-link" href="#install">1. How to Install</a>
       <a class="side-link" href="#project">2. Start a Project (init &amp; start)</a>
       <a class="side-link" href="#build">3. Build Standalone .exe</a>
@@ -215,7 +218,31 @@
 
   <main>
     <h1>Zyns Complete Documentation</h1>
-    <p class="lead">Everything you need to install Zyns, scaffold projects, write CLI &amp; desktop UI apps, and explore every feature from A to Z.</p>
+    <p class="lead">Everything you need to install Zyns, understand how it works, write CLI &amp; desktop UI apps, and explore every feature from A to Z.</p>
+
+    <div class="card" style="border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.06);">
+      <strong style="color:var(--cyan);font-size:15px;">Using AI (ChatGPT / Claude / Gemini / Antigravity) to write Zyns?</strong>
+      <p style="margin:6px 0 12px;font-size:13.5px;">Download our complete machine-readable specification file (<code>llms.txt</code>) and attach or paste it into your AI chat so the AI understands 100% of Zyns syntax, builtins, UI bindings, and rules.</p>
+      <a class="btn-dl" style="background:var(--cyan);color:#04161a;display:inline-block;" href="./llms.txt" download="zyns-ai-context.txt">Download AI Context File (llms.txt)</a>
+      <a class="btn-dl" style="background:var(--surface-2);color:#e5e7eb;border:1px solid var(--border);display:inline-block;margin-left:8px;" href="./llms.txt" target="_blank">View Raw llms.txt</a>
+    </div>
+
+    <!-- 0. PURPOSE & HOW IT WORKS -->
+    <section id="purpose">
+      <h2>0. Purpose of Zyns &amp; How It Works</h2>
+      <p>
+        <strong>Why Zyns Exists:</strong> Building a desktop app with a database and REST API usually requires installing Python/Node.js, configuring Electron or Tauri, and writing separate backend and frontend codebases.
+        <strong>Zyns</strong> solves this by combining a Python-like language, an embedded SQLite database, HTTP/JSON, OS/Win32 access, and an HTML5/CSS3 WebView2 UI engine into a <strong>single ~18 MB binary</strong>.
+      </p>
+      <div class="card">
+        <strong style="color:var(--emerald);">How Zyns Works Under the Hood:</strong>
+        <ul>
+          <li><strong>1. Bytecode VM (<code>main.go</code>):</strong> Your <code>.zyns</code> code is tokenized by an indentation-aware lexer, parsed into an AST, compiled into stack-based bytecode, and executed on the Zyns VM.</li>
+          <li><strong>2. UI Bridge (<code>ui_engine.go</code>):</strong> For <code>.ui.zyns</code> files, Zyns separates HTML, <code>&lt;style&gt;</code> CSS, and <code>&lt;zyns&gt;</code> script. It rewrites <code>#id.click(fn)</code> and <code>#id.prop</code> into VM builtins, runs your script, and renders the UI inside <strong>Microsoft Edge WebView2</strong> (or an automatic local HTTP + browser fallback on Linux/macOS).</li>
+          <li><strong>3. Zero-Setup Distribution:</strong> <code>zyns build</code> appends your entire project folder as a compressed bundle to <code>zyns.exe</code>, producing a single standalone <code>.exe</code> that self-extracts and runs on any Windows PC.</li>
+        </ul>
+      </div>
+    </section>
 
     <!-- 1. INSTALL -->
     <section id="install">
@@ -304,6 +331,7 @@ user = {"role": "admin", "level": 5}
 
 # f-string interpolation
 print(f"Welcome to {name} v{version}!")</pre>
+      <p><strong>How it works:</strong> Zyns is dynamically typed. Numbers are stored as 64-bit floats, lists and dicts are reference types, and <code>f"..."</code> strings automatically evaluate any expression inside <code>{...}</code> and convert it with <code>str()</code>.</p>
     </section>
 
     <!-- 6. CONTROL FLOW -->
@@ -325,6 +353,7 @@ for i in range(1, 5):
 count = 0
 while count &lt; 3:
     count = count + 1</pre>
+      <p><strong>How it works:</strong> Blocks are defined by indentation (like Python) using <code>INDENT</code>/<code>DEDENT</code> lexer tokens. <code>for ... in</code> iterates over any list or string, and <code>break</code>/<code>continue</code> jump to the loop's compiled exit or increment instruction.</p>
     </section>
 
     <!-- 7. FUNCTIONS & CLASSES -->
@@ -345,6 +374,7 @@ class Counter:
 
 c = Counter(10)
 print(c.inc())</pre>
+      <p><strong>How it works:</strong> Functions and <code>lambda</code> expressions compile into <code>CompiledFunc</code> bytecode objects with their own local stack frames. Classes store a method table; calling <code>Counter(10)</code> allocates an instance and automatically invokes <code>__init__</code> with <code>self</code> bound.</p>
     </section>
 
     <!-- 8. TRY EXCEPT -->
@@ -354,6 +384,7 @@ print(c.inc())</pre>
     raise "Something went wrong"
 except err:
     print(f"Caught error: {err}")</pre>
+      <p><strong>How it works:</strong> Entering <code>try:</code> pushes an exception handler frame onto the VM. If <code>raise</code> or a runtime error (such as <code>ImportError</code> or <code>AttributeError</code>) occurs, the VM unwinds the call stack to the <code>except</code> block and binds the error message to <code>err</code> instead of crashing.</p>
     </section>
 
     <!-- 9. ASYNC -->
@@ -366,6 +397,7 @@ except err:
 spawn(background_job)
 print("Main thread continues immediately")
 sleep(700)</pre>
+      <p><strong>How it works:</strong> <code>spawn(fn)</code> creates a lightweight child VM on a Go goroutine sharing the mutex-protected global symbol table, allowing HTTP calls or heavy work to run without freezing the UI.</p>
     </section>
 
     <!-- 10. METHODS -->
@@ -384,6 +416,7 @@ last = nums.pop()                   # 3
 
 d = {"a": 1, "b": 2}
 print(d.keys(), d.values(), d.has("a"))</pre>
+      <p><strong>How it works:</strong> Accessing a method on a string, list, or dict returns a <code>BoundBuiltinMethod</code> that executes native Go string/slice/map operations directly on the target value.</p>
     </section>
 
     <!-- 11. SQLITE -->
@@ -395,6 +428,7 @@ db_exec("INSERT INTO users (name) VALUES (?)", ["Alice"])
 rows = db_query("SELECT id, name FROM users")
 for r in rows:
     print(r["id"], r["name"])</pre>
+      <p><strong>How it works:</strong> Powered by pure-Go <code>modernc.org/sqlite</code> (zero C/DLL dependencies). <code>db_exec</code> runs parameterized statements safely against SQL injection, and <code>db_query</code> returns a list of dictionaries where each column is a key.</p>
     </section>
 
     <!-- 12. HTTP & JSON -->
@@ -408,6 +442,7 @@ if res["ok"]:
 payload = {"name": "Zyns", "ok": True}
 post_res = http_post("https://httpbin.org/post", payload, {"X-Custom": "1"})
 print(json_stringify(post_res))</pre>
+      <p><strong>How it works:</strong> HTTP builtins return a dictionary containing <code>status</code> (HTTP code), <code>body</code> (string), <code>error</code>, and <code>ok</code> (boolean for 2xx responses). Passing a dict as the body to <code>http_post</code>/<code>http_put</code> automatically serializes it as JSON with <code>Content-Type: application/json</code>.</p>
     </section>
 
     <!-- 13. FILES & OS -->
@@ -426,6 +461,7 @@ print(out["output"])
 
 # Direct Windows API call
 win_dll_call("kernel32.dll", "Beep", [800, 150])</pre>
+      <p><strong>How it works:</strong> File builtins wrap Go's <code>os</code> package; <code>sys_exec</code> runs commands via <code>cmd /C</code> (Windows) or <code>sh -c</code> (Linux/macOS); <code>win_dll_call</code> dynamically loads a Windows DLL and invokes the procedure via <code>syscall</code> (returning <code>-1</code> safely on non-Windows).</p>
     </section>
 
     <!-- 14. UI BASICS -->
@@ -449,6 +485,7 @@ def on_greet():
     #out.text = f"Hello, {#inp.value}!"
 #btn.click(on_greet)
 &lt;/zyns&gt;</pre>
+      <p><strong>How it works:</strong> Zyns starts a local asset server so relative paths like <code>assets/zyns_icon.png</code> load in WebView2. When you click <code>#btn</code>, the browser snapshots all input/checkbox/select states and invokes <code>on_greet()</code> in the Zyns VM, then pushes <code>#out.text</code> back to the DOM.</p>
     </section>
 
     <!-- 15. UI TEMPLATES -->
@@ -469,6 +506,7 @@ def on_greet():
 items = [{"name": "Task A", "active": True}, {"name": "Task B", "active": False}]
 ui_refresh()
 &lt;/zyns&gt;</pre>
+      <p><strong>How it works:</strong> Calling <code>ui_refresh()</code> runs a balanced tag-depth expander over your HTML template using live VM globals (supporting nested <code>&lt;for&gt;</code> and <code>&lt;if&gt;</code>), updates the DOM, and preserves existing input values and canvas drawings.</p>
     </section>
 
     <!-- 16. CANVAS & DIALOGS -->
@@ -490,6 +528,7 @@ def on_pick():
 
 #btn_pick.click(on_pick)
 &lt;/zyns&gt;</pre>
+      <p><strong>How it works:</strong> Canvas commands queue HTML5 2D context calls (and replay them automatically across <code>ui_refresh()</code>). <code>pick_file()</code> and <code>save_file_dialog()</code> open native Windows Explorer dialogs via <code>comdlg32.dll</code>, while <code>win_set_title</code>, <code>win_resize</code>, and <code>win_close</code> control the host window.</p>
     </section>
 
     <!-- 17. A-Z REFERENCE -->
