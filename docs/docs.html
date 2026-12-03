@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zyns Documentation — Complete A–Z Guide</title>
+  <title>Zyns Documentation — Complete Beginner to Pro Guide</title>
   <link rel="icon" type="image/png" href="./zyns_icon.png" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -16,6 +16,7 @@
       --muted: #9ca3af;
       --emerald: #10b981;
       --cyan: #06b6d4;
+      --amber: #f59e0b;
     }
     html { scroll-behavior: smooth; }
     body {
@@ -23,27 +24,27 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      line-height: 1.65;
+      line-height: 1.7;
     }
     a { color: inherit; text-decoration: none; }
     code {
       font-family: Consolas, "Cascadia Code", monospace;
       background: var(--surface-2);
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
       font-size: 0.9em;
       color: #6ee7b7;
     }
     pre {
-      margin: 12px 0 20px;
+      margin: 12px 0 16px;
       background: #0a0c10;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px 18px;
       overflow-x: auto;
       font-family: Consolas, "Cascadia Code", monospace;
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 13.5px;
+      line-height: 1.6;
       color: #e5e7eb;
     }
 
@@ -53,7 +54,7 @@
       top: 0;
       z-index: 50;
       backdrop-filter: blur(12px);
-      background: rgba(13, 15, 20, 0.88);
+      background: rgba(13, 15, 20, 0.9);
       border-bottom: 1px solid var(--border);
       height: 64px;
       display: flex;
@@ -77,8 +78,8 @@
     /* Layout */
     .layout {
       display: grid;
-      grid-template-columns: 270px 1fr;
-      max-width: 1280px;
+      grid-template-columns: 280px 1fr;
+      max-width: 1320px;
       margin: 0 auto;
     }
     aside {
@@ -121,27 +122,72 @@
     }
     .side-link:hover { background: var(--surface); color: #fff; }
 
-    main { padding: 36px 44px 80px; max-width: 920px; }
+    main { padding: 36px 48px 90px; max-width: 960px; }
     h1 { font-size: 36px; margin: 0 0 10px; }
     .lead { color: var(--muted); font-size: 16px; margin: 0 0 32px; }
     h2 {
-      font-size: 24px;
-      margin: 44px 0 12px;
-      padding-top: 16px;
+      font-size: 25px;
+      margin: 52px 0 14px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       color: #fff;
     }
-    h3 { font-size: 18px; margin: 24px 0 8px; color: var(--emerald); }
-    p { color: #d1d5db; margin: 8px 0; }
-    ul { color: #d1d5db; padding-left: 20px; }
-    li { margin: 5px 0; }
+    h3 { font-size: 18px; margin: 26px 0 8px; color: var(--emerald); }
+    p { color: #d1d5db; margin: 10px 0; }
+    ul, ol { color: #d1d5db; padding-left: 22px; }
+    li { margin: 7px 0; }
+
+    /* Callout Boxes */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px 20px;
-      margin: 14px 0;
+      padding: 18px 22px;
+      margin: 16px 0;
     }
+    .explain-box {
+      background: rgba(16, 185, 129, 0.06);
+      border-left: 4px solid var(--emerald);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 12px 0 22px;
+    }
+    .explain-box strong.title {
+      display: block;
+      color: var(--emerald);
+      font-size: 14px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .output-box {
+      background: #0b0e14;
+      border: 1px dashed #374151;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0 18px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    .output-box::before {
+      content: "EXPECTED OUTPUT:";
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .tip-box {
+      background: rgba(245, 158, 11, 0.07);
+      border-left: 4px solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      margin: 14px 0 22px;
+      font-size: 14px;
+    }
+    .tip-box strong { color: var(--amber); }
+
     .az-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -173,7 +219,7 @@
   </a>
   <div class="nav-right">
     <a href="./index.html">Home</a>
-    <a href="#purpose">Purpose</a>
+    <a href="#purpose">What is Zyns?</a>
     <a href="#install">Install</a>
     <a href="#az">A–Z Reference</a>
     <a class="btn-dl" style="background:var(--surface-2);color:var(--cyan);border:1px solid var(--border);" href="./llms.txt" download="zyns-ai-context.txt">AI Context (llms.txt)</a>
@@ -183,386 +229,773 @@
 
 <div class="layout">
   <aside>
-    <input id="docSearch" class="search-box" type="text" placeholder="Filter sections..." oninput="filterDocs(this.value)" />
+    <input id="docSearch" class="search-box" type="text" placeholder="Search any topic..." oninput="filterDocs(this.value)" />
 
     <div class="side-group">
-      <div class="side-title">Getting Started</div>
-      <a class="side-link" href="#purpose">0. Purpose &amp; How Zyns Works</a>
-      <a class="side-link" href="#install">1. How to Install</a>
-      <a class="side-link" href="#project">2. Start a Project (init &amp; start)</a>
-      <a class="side-link" href="#build">3. Build Standalone .exe</a>
-      <a class="side-link" href="#cli">4. CLI, REPL &amp; Debugger</a>
+      <div class="side-title">1. Absolute Basics</div>
+      <a class="side-link" href="#purpose">What is Zyns &amp; Why Use It?</a>
+      <a class="side-link" href="#install">Step 1: How to Install Zyns</a>
+      <a class="side-link" href="#first-script">Step 2: Your First Zyns Program</a>
+      <a class="side-link" href="#project">Step 3: Create a Full UI Project</a>
+      <a class="side-link" href="#build">Step 4: Turn Your App into an .exe</a>
+      <a class="side-link" href="#cli">Step 5: Terminal Commands &amp; Debugger</a>
     </div>
 
     <div class="side-group">
-      <div class="side-title">Language Guide</div>
-      <a class="side-link" href="#syntax">5. Variables, Types &amp; f-strings</a>
-      <a class="side-link" href="#control">6. Control Flow &amp; Loops</a>
-      <a class="side-link" href="#functions">7. Functions, Lambda &amp; Classes</a>
-      <a class="side-link" href="#errors">8. try / except / raise</a>
-      <a class="side-link" href="#async">9. Concurrency (spawn &amp; sleep)</a>
-      <a class="side-link" href="#methods">10. String, List &amp; Dict Methods</a>
+      <div class="side-title">2. Writing Zyns Code</div>
+      <a class="side-link" href="#syntax">Variables, Data Types &amp; f-strings</a>
+      <a class="side-link" href="#control">Decisions (if/else) &amp; Loops</a>
+      <a class="side-link" href="#functions">Functions, Lambda &amp; Classes</a>
+      <a class="side-link" href="#errors">Handling Errors (try / except)</a>
+      <a class="side-link" href="#async">Background Tasks (spawn &amp; sleep)</a>
+      <a class="side-link" href="#methods">Working with Text, Lists &amp; Dicts</a>
     </div>
 
     <div class="side-group">
-      <div class="side-title">Builtins &amp; UI Engine</div>
-      <a class="side-link" href="#sqlite">11. SQLite Database</a>
-      <a class="side-link" href="#http">12. REST HTTP &amp; JSON</a>
-      <a class="side-link" href="#files">13. File I/O &amp; OS / Win32</a>
-      <a class="side-link" href="#ui-basics">14. Desktop UI (.ui.zyns)</a>
-      <a class="side-link" href="#ui-templates">15. &lt;for&gt;, &lt;if&gt; &amp; &lt;modal&gt;</a>
-      <a class="side-link" href="#ui-canvas">16. 2D Canvas &amp; Dialogs</a>
-      <a class="side-link" href="#az">17. Complete A–Z Feature List</a>
+      <div class="side-title">3. Databases, Internet &amp; UI</div>
+      <a class="side-link" href="#sqlite">Saving Data with SQLite Database</a>
+      <a class="side-link" href="#http">Calling APIs (HTTP &amp; JSON)</a>
+      <a class="side-link" href="#files">Files, Folders &amp; System Commands</a>
+      <a class="side-link" href="#ui-basics">Building Desktop Windows (.ui.zyns)</a>
+      <a class="side-link" href="#ui-templates">Dynamic Lists (&lt;for&gt;, &lt;if&gt;, &lt;modal&gt;)</a>
+      <a class="side-link" href="#ui-canvas">Drawing Shapes &amp; File Pickers</a>
+      <a class="side-link" href="#az">Complete A–Z Cheat Sheet</a>
     </div>
   </aside>
 
   <main>
-    <h1>Zyns Complete Documentation</h1>
-    <p class="lead">Everything you need to install Zyns, understand how it works, write CLI &amp; desktop UI apps, and explore every feature from A to Z.</p>
+    <h1>Zyns Complete Beginner-to-Pro Guide</h1>
+    <p class="lead">Never built a desktop app or programmed before? No problem. This guide explains everything in plain, simple English—from installing Zyns to building a real Windows application with buttons, databases, and internet APIs.</p>
 
     <div class="card" style="border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.06);">
-      <strong style="color:var(--cyan);font-size:15px;">Using AI (ChatGPT / Claude / Gemini / Antigravity) to write Zyns?</strong>
-      <p style="margin:6px 0 12px;font-size:13.5px;">Download our complete machine-readable specification file (<code>llms.txt</code>) and attach or paste it into your AI chat so the AI understands 100% of Zyns syntax, builtins, UI bindings, and rules.</p>
-      <a class="btn-dl" style="background:var(--cyan);color:#04161a;display:inline-block;" href="./llms.txt" download="zyns-ai-context.txt">Download AI Context File (llms.txt)</a>
+      <strong style="color:var(--cyan);font-size:15px;">Using ChatGPT, Claude, Gemini, or Antigravity to write Zyns code?</strong>
+      <p style="margin:6px 0 12px;font-size:14px;">Download our AI Context file (<code>llms.txt</code>) and upload or paste it into your AI assistant. It teaches the AI every rule, tag, and function in Zyns so it can write bug-free apps for you.</p>
+      <a class="btn-dl" style="background:var(--cyan);color:#04161a;display:inline-block;" href="./llms.txt" download="zyns-ai-context.txt">Download AI Context (llms.txt)</a>
       <a class="btn-dl" style="background:var(--surface-2);color:#e5e7eb;border:1px solid var(--border);display:inline-block;margin-left:8px;" href="./llms.txt" target="_blank">View Raw llms.txt</a>
     </div>
 
-    <!-- 0. PURPOSE & HOW IT WORKS -->
+    <!-- ========================================================= -->
+    <!-- SECTION 0: PURPOSE                                        -->
+    <!-- ========================================================= -->
     <section id="purpose">
-      <h2>0. Purpose of Zyns &amp; How It Works</h2>
+      <h2>What is Zyns &amp; Why Use It?</h2>
       <p>
-        <strong>Why Zyns Exists:</strong> Building a desktop app with a database and REST API usually requires installing Python/Node.js, configuring Electron or Tauri, and writing separate backend and frontend codebases.
-        <strong>Zyns</strong> solves this by combining a Python-like language, an embedded SQLite database, HTTP/JSON, OS/Win32 access, and an HTML5/CSS3 WebView2 UI engine into a <strong>single ~18 MB binary</strong>.
+        Normally, if you want to make a Windows desktop application that saves data in a database and connects to the internet, you have to install Python or Node.js, configure heavy frameworks like Electron, and write separate code for the screen and the logic.
       </p>
+      <p>
+        <strong>Zyns makes this simple.</strong> It is a single, lightweight tool (~18 MB) that gives you:
+      </p>
+      <ul>
+        <li><strong>An Easy Language:</strong> Looks just like Python—clean, readable, and easy to learn.</li>
+        <li><strong>Built-in Desktop Screens:</strong> Design your window using simple HTML tags and CSS styles, and connect buttons directly to your Zyns code.</li>
+        <li><strong>Built-in Database &amp; Internet:</strong> SQLite database, REST API calls, and file management are already inside Zyns. You do not need to install extra libraries.</li>
+        <li><strong>One-Click App Sharing:</strong> Package your entire project into a single <code>.exe</code> file that runs on any Windows computer.</li>
+      </ul>
+
       <div class="card">
-        <strong style="color:var(--emerald);">How Zyns Works Under the Hood:</strong>
-        <ul>
-          <li><strong>1. Bytecode VM (<code>main.go</code>):</strong> Your <code>.zyns</code> code is tokenized by an indentation-aware lexer, parsed into an AST, compiled into stack-based bytecode, and executed on the Zyns VM.</li>
-          <li><strong>2. UI Bridge (<code>ui_engine.go</code>):</strong> For <code>.ui.zyns</code> files, Zyns separates HTML, <code>&lt;style&gt;</code> CSS, and <code>&lt;zyns&gt;</code> script. It rewrites <code>#id.click(fn)</code> and <code>#id.prop</code> into VM builtins, runs your script, and renders the UI inside <strong>Microsoft Edge WebView2</strong> (or an automatic local HTTP + browser fallback on Linux/macOS).</li>
-          <li><strong>3. Zero-Setup Distribution:</strong> <code>zyns build</code> appends your entire project folder as a compressed bundle to <code>zyns.exe</code>, producing a single standalone <code>.exe</code> that self-extracts and runs on any Windows PC.</li>
-        </ul>
+        <strong style="color:var(--emerald);">How Zyns Works Behind the Scenes (In Simple Words):</strong>
+        <ol>
+          <li><strong>Step 1 (Reading your code):</strong> When you run a <code>.zyns</code> file, Zyns reads your text and converts it into fast machine instructions (Bytecode) that run on the Zyns Virtual Machine (VM).</li>
+          <li><strong>Step 2 (Drawing your window):</strong> When you run a <code>.ui.zyns</code> file, Zyns opens a native desktop window (using Microsoft Edge WebView2 on Windows, or your web browser on Linux/macOS) and connects your HTML buttons to your Zyns functions.</li>
+        </ol>
       </div>
     </section>
 
-    <!-- 1. INSTALL -->
+    <!-- ========================================================= -->
+    <!-- SECTION 1: INSTALL                                        -->
+    <!-- ========================================================= -->
     <section id="install">
-      <h2>1. How to Install Zyns</h2>
-      <h3>Option A: Windows One-Click Installer (Recommended)</h3>
+      <h2>Step 1: How to Install Zyns</h2>
+      <p>Follow these simple steps to set up Zyns on your computer. It takes less than 1 minute.</p>
+
+      <h3>Method A: Windows Installer (Easiest for Beginners)</h3>
       <ol>
-        <li>Download <a href="./zyns-installer.exe" download="zyns-installer.exe" style="color:var(--emerald);text-decoration:underline;">zyns-installer.exe</a>.</li>
-        <li>Run <code>zyns-installer.exe</code> and click <strong>Install Zyns</strong>.</li>
-        <li>It automatically extracts <code>zyns.exe</code> to <code>%LOCALAPPDATA%\Zyns</code>, sets <code>ZYNS_HOME</code> &amp; User <code>PATH</code>, registers <code>.zyns</code> / <code>.ui.zyns</code> file icons, creates a Start Menu shortcut, and installs the VS Code / Antigravity extension.</li>
-        <li>Open a new terminal and verify:</li>
+        <li>Click the green <strong>Download Installer</strong> button at the top right of this page to download <code>zyns-installer.exe</code>.</li>
+        <li>Double-click <code>zyns-installer.exe</code> in your Downloads folder.</li>
+        <li>If Windows shows a security popup ("Windows protected your PC"), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</li>
+        <li>Click the <strong>Install Zyns</strong> button inside the installer window.</li>
+        <li>The installer automatically sets up everything for you:
+          <ul>
+            <li>Copies <code>zyns.exe</code> to your computer.</li>
+            <li>Adds Zyns to your Windows <code>PATH</code> so you can type <code>zyns</code> in any terminal.</li>
+            <li>Gives all <code>.zyns</code> and <code>.ui.zyns</code> files the custom green <strong>Z</strong> file icon.</li>
+            <li>Installs the Zyns color-highlighting extension into VS Code / Antigravity if you have it installed.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <p><strong>How to check if installation worked:</strong></p>
+      <ol>
+        <li>Press <code>Win + R</code> on your keyboard, type <code>cmd</code>, and press <strong>Enter</strong> to open the Command Prompt.</li>
+        <li>Type the word below and press <strong>Enter</strong>:</li>
       </ol>
       <pre>zyns</pre>
+      <div class="output-box">Zyns Programming Language v3.0
+Usage:
+  zyns init              Create a new Zyns project in current folder
+  zyns start             Run project from zyns.json (with live hot-reload)
+  ...</div>
 
-      <h3>Option B: Build from Source (Windows / Linux / macOS)</h3>
-      <pre># Windows
+      <div class="tip-box">
+        <strong>Tip:</strong> If Windows says <code>'zyns' is not recognized</code>, simply close your Command Prompt window and open a brand-new one so Windows reloads your updated PATH settings.
+      </div>
+
+      <h3>Method B: Building from Source Code (For Advanced Users / Linux / macOS)</h3>
+      <p>If you have <strong>Go 1.24+</strong> installed and downloaded the Zyns source code folder, open a terminal in that folder and run:</p>
+      <pre># For Windows
 go build -o zyns.exe .
 
-# Linux
+# For Linux
 GOOS=linux GOARCH=amd64 go build -o zyns .
 
-# macOS
+# For macOS
 GOOS=darwin GOARCH=amd64 go build -o zyns .</pre>
     </section>
 
-    <!-- 2. PROJECT -->
+    <!-- ========================================================= -->
+    <!-- SECTION 2: FIRST SCRIPT                                   -->
+    <!-- ========================================================= -->
+    <section id="first-script">
+      <h2>Step 2: Write &amp; Run Your Very First Zyns Program</h2>
+      <p>Before building visual windows, let's run a simple text program to see how easy Zyns is.</p>
+      <ol>
+        <li>Create a new folder on your Desktop called <code>hello-zyns</code>.</li>
+        <li>Open Notepad or VS Code, type the 3 lines below, and save the file inside <code>hello-zyns</code> as <code>hello.zyns</code>:</li>
+      </ol>
+      <pre>name = input("What is your name? ")
+age = 20
+print(f"Hello {name}! Welcome to Zyns.")</pre>
+
+      <div class="explain-box">
+        <strong class="title">Line-by-Line Explanation:</strong>
+        <ul>
+          <li><code>name = input("What is your name? ")</code> — Shows the question on screen, waits for you to type your name and press Enter, and saves what you typed inside a box (variable) called <code>name</code>.</li>
+          <li><code>age = 20</code> — Saves the number <code>20</code> in a variable called <code>age</code>.</li>
+          <li><code>print(f"Hello {name}! Welcome to Zyns.")</code> — Displays a message on the screen. Putting <code>f</code> before the quotes lets you place <code>{name}</code> directly inside the text!</li>
+        </ul>
+      </div>
+
+      <p><strong>How to run it:</strong> Open Command Prompt inside your <code>hello-zyns</code> folder and type:</p>
+      <pre>zyns hello.zyns</pre>
+      <div class="output-box">What is your name? Ahnaf
+Hello Ahnaf! Welcome to Zyns.</div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: CREATE A UI PROJECT                            -->
+    <!-- ========================================================= -->
     <section id="project">
-      <h2>2. Start a Project (<code>zyns init</code> &amp; <code>zyns start</code>)</h2>
-      <p>Use <code>zyns init</code> to scaffold a project with <code>zyns.json</code> and a starter <code>index.ui.zyns</code>:</p>
-      <pre>mkdir my-app
-cd my-app
-zyns init
-zyns start</pre>
-      <p>Generated <code>zyns.json</code> lets you configure entry file, initial window size, title, icon, and hot-reload:</p>
+      <h2>Step 3: Create a Desktop App Project (<code>zyns init</code> &amp; <code>zyns start</code>)</h2>
+      <p>When building a real desktop app with windows and buttons, Zyns gives you a project generator so you don't have to set up files manually.</p>
+      <ol>
+        <li>Open Command Prompt and run these three commands one by one:</li>
+      </ol>
+      <pre>mkdir my-desktop-app
+cd my-desktop-app
+zyns init</pre>
+      <p><strong>What <code>zyns init</code> does:</strong> It automatically creates two files in your folder:</p>
+      <ul>
+        <li><code>zyns.json</code> — The settings file for your app (window title, width, height, and app name).</li>
+        <li><code>index.ui.zyns</code> — Your app's visual screen and logic code.</li>
+      </ul>
+
+      <p>Now launch your desktop app by typing:</p>
+      <pre>zyns start</pre>
+      <div class="explain-box">
+        <strong class="title">What happens when you run <code>zyns start</code>:</strong>
+        <ul>
+          <li>A real desktop window opens on your screen showing your starter app!</li>
+          <li><strong>Live Hot-Reload:</strong> Leave the window open, edit <code>index.ui.zyns</code> in your editor, and press <code>Ctrl + S</code> (Save). Zyns instantly detects the save and refreshes your app window automatically!</li>
+        </ul>
+      </div>
+
+      <p>You can customize your window size and title anytime by editing <code>zyns.json</code>:</p>
       <pre>{
-  "name": "my-app",
+  "name": "my-desktop-app",
   "version": "1.0.0",
   "entry": "index.ui.zyns",
   "watch": true,
   "window": {
-    "title": "my-app — Zyns App",
-    "width": 1080,
-    "height": 720,
-    "resizable": true,
-    "icon": "assets/app.ico"
+    "title": "My First Desktop Software",
+    "width": 1000,
+    "height": 650,
+    "resizable": true
   },
   "build": {
-    "output": "dist/my-app.exe"
+    "output": "dist/my-desktop-app.exe"
   }
 }</pre>
-      <p>Whenever you save any <code>.ui.zyns</code>, <code>.zyns</code>, <code>.css</code>, or <code>.json</code> file while <code>zyns start</code> is running, Zyns automatically hot-reloads the UI and code.</p>
     </section>
 
-    <!-- 3. BUILD -->
+    <!-- ========================================================= -->
+    <!-- SECTION 4: BUILD EXE                                      -->
+    <!-- ========================================================= -->
     <section id="build">
-      <h2>3. Build a Standalone <code>.exe</code> &amp; Install Packages</h2>
-      <pre># Bundle your entire project folder (zyns.json + UI + assets) into dist/my-app.exe
-zyns build
+      <h2>Step 4: Package Your App into a Single <code>.exe</code></h2>
+      <p>Once your app is ready, you can send it to friends or clients—even if they do <strong>not</strong> have Zyns installed on their computer.</p>
+      <p>Inside your project folder, run:</p>
+      <pre>zyns build</pre>
+      <div class="explain-box">
+        <strong class="title">How <code>zyns build</code> works:</strong>
+        <ul>
+          <li>Zyns gathers your <code>zyns.json</code>, all <code>.ui.zyns</code> screens, <code>.zyns</code> scripts, CSS files, and images folder.</li>
+          <li>It compresses them and attaches them directly onto a copy of the Zyns runtime.</li>
+          <li>It saves a single file at <code>dist/my-desktop-app.exe</code>. Anyone can double-click that <code>.exe</code> to run your software!</li>
+        </ul>
+      </div>
 
-# Install a reusable .zyns module from URL or GitHub into zyns_modules/
-zyns install github.com/user/repo mylib</pre>
-      <p>Import installed packages anywhere:</p>
-      <pre>import "mylib"   # automatically checks ./mylib.zyns and ./zyns_modules/mylib.zyns</pre>
+      <h3>Installing Reusable Code Packages (<code>zyns install</code>)</h3>
+      <p>If someone shares a helpful <code>.zyns</code> library online (like a math helper or API wrapper), you can download it into your project's <code>zyns_modules/</code> folder:</p>
+      <pre>zyns install github.com/username/repo-name helper</pre>
+      <p>Then use it in your code with <code>import "helper"</code>.</p>
     </section>
 
-    <!-- 4. CLI -->
+    <!-- ========================================================= -->
+    <!-- SECTION 5: CLI & DEBUGGER                                 -->
+    <!-- ========================================================= -->
     <section id="cli">
-      <h2>4. CLI Commands, REPL &amp; Step-Debugger</h2>
-      <pre>zyns app.zyns              # Run a CLI script
-zyns app.ui.zyns           # Launch a UI app directly
-zyns --watch app.ui.zyns   # Launch UI with auto hot-reload on save
-zyns --debug app.zyns      # Interactive step-debugger (n, c, b &lt;line&gt;, p &lt;var&gt;, vars, q)
-zyns repl                  # Start interactive &gt;&gt;&gt; REPL
-zyns check app.ui.zyns     # Check syntax errors
-zyns lsp                   # Start JSON-RPC Language Server</pre>
+      <h2>Step 5: Useful Terminal Commands &amp; Step-Debugger</h2>
+      <p>Here is every command you can type in your Command Prompt:</p>
+      <pre>zyns script.zyns            # Run a text/terminal script
+zyns app.ui.zyns            # Open a single UI file without needing zyns.json
+zyns --watch app.ui.zyns    # Open a single UI file with auto-reload on save
+zyns repl                   # Open an interactive playground to test 1-line code
+zyns check app.ui.zyns      # Check your code for typos without running it
+zyns --debug script.zyns    # Pause your code line-by-line to find bugs</pre>
+      <div class="explain-box">
+        <strong class="title">How to use the Debugger (<code>--debug</code>):</strong>
+        <p style="margin:4px 0;">When you run <code>zyns --debug script.zyns</code>, Zyns pauses before running each line. You can type:</p>
+        <ul>
+          <li><code>n</code> — Run the <strong>n</strong>ext line.</li>
+          <li><code>p total</code> — <strong>P</strong>rint the current value inside variable <code>total</code>.</li>
+          <li><code>vars</code> — Show all variables currently in memory.</li>
+          <li><code>b 12</code> — Set a <strong>b</strong>reakpoint (pause automatically) at line 12.</li>
+          <li><code>c</code> — <strong>C</strong>ontinue running normally until the next breakpoint.</li>
+          <li><code>q</code> — <strong>Q</strong>uit the debugger.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 5. SYNTAX -->
+    <!-- ========================================================= -->
+    <!-- SECTION 6: VARIABLES & TYPES                              -->
+    <!-- ========================================================= -->
     <section id="syntax">
-      <h2>5. Variables, Types &amp; f-strings</h2>
-      <pre>name = "Zyns"
-version = 3.0
-is_fast = True
-nothing = None
-items = [10, 20, 30]
-user = {"role": "admin", "level": 5}
+      <h2>Variables, Data Types &amp; f-strings</h2>
+      <p>A <strong>variable</strong> is just a named label where your program stores information while it runs.</p>
+      <pre># 1. Text (String) - always inside quotes
+city = "Kandy"
 
-# f-string interpolation
-print(f"Welcome to {name} v{version}!")</pre>
-      <p><strong>How it works:</strong> Zyns is dynamically typed. Numbers are stored as 64-bit floats, lists and dicts are reference types, and <code>f"..."</code> strings automatically evaluate any expression inside <code>{...}</code> and convert it with <code>str()</code>.</p>
+# 2. Numbers (Integer or Decimal)
+items_count = 5
+price = 19.99
+
+# 3. True or False (Boolean) - must start with a capital T or F
+is_open = True
+has_error = False
+
+# 4. Empty value
+selected_user = None
+
+# 5. List - an ordered collection of items inside [ ]
+colors = ["Red", "Green", "Blue"]
+print(colors[0])   # Prints "Red" (counting starts at 0!)
+
+# 6. Dictionary - key-value pairs inside { }
+student = {"name": "Ahnaf", "grade": "A"}
+print(student["name"])   # Prints "Ahnaf"
+
+# 7. f-strings - easily combine text and variables
+total = items_count * price
+print(f"City: {city} | Total Bill: ${total}")</pre>
+      <div class="output-box">Red
+Ahnaf
+City: Kandy | Total Bill: $99.95</div>
+      <div class="tip-box">
+        <strong>Important Beginner Rule:</strong> In lists like <code>colors = ["Red", "Green", "Blue"]</code>, computers always start counting from <code>0</code>. So <code>colors[0]</code> is <code>"Red"</code>, and <code>colors[1]</code> is <code>"Green"</code>.
+      </div>
     </section>
 
-    <!-- 6. CONTROL FLOW -->
+    <!-- ========================================================= -->
+    <!-- SECTION 7: CONTROL FLOW & LOOPS                           -->
+    <!-- ========================================================= -->
     <section id="control">
-      <h2>6. Control Flow &amp; Loops</h2>
-      <pre>score = 85
-if score &gt;= 90:
-    print("A")
-elif score &gt;= 75 and is_fast:
-    print("B")
+      <h2>Making Decisions (<code>if/else</code>) &amp; Repeating Work (Loops)</h2>
+      <p>Zyns uses <strong>indentation</strong> (4 spaces at the start of a line) to know which lines belong inside an <code>if</code> block or a loop—just like Python.</p>
+
+      <h3>1. Making Decisions with <code>if</code>, <code>elif</code>, and <code>else</code></h3>
+      <pre>marks = 78
+
+if marks &gt;= 90:
+    print("Grade: A+")
+elif marks &gt;= 75:
+    print("Grade: A")
 else:
-    print("C")
+    print("Grade: B")</pre>
+      <div class="explain-box">
+        <strong class="title">How this works:</strong>
+        <ul>
+          <li>First, Zyns checks if <code>marks &gt;= 90</code>. Since <code>78</code> is not greater than or equal to 90, it skips that line.</li>
+          <li>Next, <code>elif</code> ("else if") checks if <code>marks &gt;= 75</code>. That is <code>True</code>! So it prints <code>Grade: A</code> and skips the <code>else</code> block.</li>
+          <li>You can also combine checks using <code>and</code>, <code>or</code>, and <code>not</code> (for example: <code>if age &gt;= 18 and has_id:</code>).</li>
+        </ul>
+      </div>
 
-for i in range(1, 5):
-    if i == 3:
-        continue
-    print(i)
+      <h3>2. Repeating Actions with <code>for</code> and <code>while</code> Loops</h3>
+      <pre># Example A: Loop through a list of items
+fruits = ["Apple", "Banana", "Mango"]
+for fruit in fruits:
+    print(f"I like {fruit}")
 
-count = 0
-while count &lt; 3:
-    count = count + 1</pre>
-      <p><strong>How it works:</strong> Blocks are defined by indentation (like Python) using <code>INDENT</code>/<code>DEDENT</code> lexer tokens. <code>for ... in</code> iterates over any list or string, and <code>break</code>/<code>continue</code> jump to the loop's compiled exit or increment instruction.</p>
+# Example B: Count from 1 to 3 using range()
+for num in range(1, 4):
+    print(f"Step {num}")
+
+# Example C: Repeat while a condition is True
+battery = 3
+while battery &gt; 0:
+    print(f"Battery left: {battery}")
+    battery = battery - 1</pre>
+      <div class="output-box">I like Apple
+I like Banana
+I like Mango
+Step 1
+Step 2
+Step 3
+Battery left: 3
+Battery left: 2
+Battery left: 1</div>
+      <p>Inside any loop, you can use <code>break</code> to stop the loop immediately, or <code>continue</code> to skip the rest of the current turn and jump to the next item.</p>
     </section>
 
-    <!-- 7. FUNCTIONS & CLASSES -->
+    <!-- ========================================================= -->
+    <!-- SECTION 8: FUNCTIONS & CLASSES                            -->
+    <!-- ========================================================= -->
     <section id="functions">
-      <h2>7. Functions, Lambda &amp; Classes</h2>
-      <pre>def greet(who):
-    return f"Hello, {who}!"
+      <h2>Functions, Lambda &amp; Classes</h2>
+      <p>Instead of copying and pasting the same code 10 times, put it inside a <strong>function</strong> using <code>def</code> and reuse it whenever you want.</p>
 
-add = lambda a, b: a + b
-print(greet("World"), add(4, 6))
+      <h3>1. Creating &amp; Calling Functions (<code>def</code>)</h3>
+      <pre>def calculate_tax(amount):
+    tax = amount * 0.10
+    return amount + tax
 
-class Counter:
-    def __init__(self, start):
-        self.val = start
-    def inc(self):
-        self.val = self.val + 1
-        return self.val
+final_price = calculate_tax(500)
+print(f"Price with 10% tax: {final_price}")</pre>
+      <div class="explain-box">
+        <strong class="title">Step-by-Step Breakdown:</strong>
+        <ul>
+          <li><code>def calculate_tax(amount):</code> defines a reusable machine named <code>calculate_tax</code> that accepts one input (<code>amount</code>).</li>
+          <li><code>return amount + tax</code> sends the finished answer back to whoever called the function.</li>
+          <li><code>final_price = calculate_tax(500)</code> passes <code>500</code> into the function and stores the returned answer (<code>550</code>) inside <code>final_price</code>.</li>
+        </ul>
+      </div>
 
-c = Counter(10)
-print(c.inc())</pre>
-      <p><strong>How it works:</strong> Functions and <code>lambda</code> expressions compile into <code>CompiledFunc</code> bytecode objects with their own local stack frames. Classes store a method table; calling <code>Counter(10)</code> allocates an instance and automatically invokes <code>__init__</code> with <code>self</code> bound.</p>
+      <h3>2. Quick One-Line Functions (<code>lambda</code>)</h3>
+      <pre>double = lambda x: x * 2
+print(double(8))   # Prints 16</pre>
+
+      <h3>3. Blueprints with Classes (<code>class</code>)</h3>
+      <p>A <code>class</code> lets you group related data and functions together—great for representing users, products, or game characters.</p>
+      <pre>class BankAccount:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance = self.balance + amount
+        print(f"{self.owner}'s new balance: {self.balance}")
+
+acc = BankAccount("Ahnaf", 1000)
+acc.deposit(500)</pre>
+      <div class="output-box">Ahnaf's new balance: 1500</div>
+      <p><strong>How it works:</strong> <code>__init__</code> runs automatically when you create <code>BankAccount("Ahnaf", 1000)</code>. The word <code>self</code> refers to that specific account object.</p>
     </section>
 
-    <!-- 8. TRY EXCEPT -->
+    <!-- ========================================================= -->
+    <!-- SECTION 9: ERROR HANDLING                                 -->
+    <!-- ========================================================= -->
     <section id="errors">
-      <h2>8. Error Handling (<code>try</code> / <code>except</code> / <code>raise</code>)</h2>
-      <pre>try:
-    raise "Something went wrong"
-except err:
-    print(f"Caught error: {err}")</pre>
-      <p><strong>How it works:</strong> Entering <code>try:</code> pushes an exception handler frame onto the VM. If <code>raise</code> or a runtime error (such as <code>ImportError</code> or <code>AttributeError</code>) occurs, the VM unwinds the call stack to the <code>except</code> block and binds the error message to <code>err</code> instead of crashing.</p>
+      <h2>Preventing Crashes with <code>try</code> / <code>except</code></h2>
+      <p>Sometimes things go wrong—for example, a user types letters instead of a number, or a file doesn't exist. Wrapping risky code in <code>try</code> and <code>except</code> catches the error safely instead of crashing your app.</p>
+      <pre>def divide(a, b):
+    if b == 0:
+        raise "Cannot divide by zero!"
+    return a / b
+
+try:
+    result = divide(10, 0)
+    print(result)
+except error_msg:
+    print(f"Oops! Something went wrong: {error_msg}")</pre>
+      <div class="output-box">Oops! Something went wrong: Cannot divide by zero!</div>
+      <div class="explain-box">
+        <strong class="title">How this works:</strong>
+        <ul>
+          <li>Zyns tries to run everything inside the <code>try:</code> block.</li>
+          <li>When <code>raise</code> triggers an error, Zyns immediately jumps to the <code>except error_msg:</code> block, puts the error text into <code>error_msg</code>, and keeps your program running smoothly.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 9. ASYNC -->
+    <!-- ========================================================= -->
+    <!-- SECTION 10: CONCURRENCY                                   -->
+    <!-- ========================================================= -->
     <section id="async">
-      <h2>9. Concurrency (<code>spawn</code> &amp; <code>sleep</code>)</h2>
-      <pre>def background_job():
-    sleep(500)
-    print("Background task finished!")
+      <h2>Running Tasks in the Background (<code>spawn</code> &amp; <code>sleep</code>)</h2>
+      <p>If your app downloads a large file from the internet, you don't want your desktop window to freeze while waiting. Use <code>spawn(function_name)</code> to run a function in the background!</p>
+      <pre>def download_in_background():
+    sleep(1000)   # Wait 1000 milliseconds (1 second)
+    print("Download complete!")
 
-spawn(background_job)
-print("Main thread continues immediately")
-sleep(700)</pre>
-      <p><strong>How it works:</strong> <code>spawn(fn)</code> creates a lightweight child VM on a Go goroutine sharing the mutex-protected global symbol table, allowing HTTP calls or heavy work to run without freezing the UI.</p>
+print("1. Starting app...")
+spawn(download_in_background)
+print("2. UI is still clickable immediately!")
+sleep(1500)</pre>
+      <div class="output-box">1. Starting app...
+2. UI is still clickable immediately!
+Download complete!</div>
+      <p><strong>How it works:</strong> <code>spawn()</code> starts a separate Go background thread (goroutine) so your main window stays 100% responsive while slow work happens behind the scenes.</p>
     </section>
 
-    <!-- 10. METHODS -->
+    <!-- ========================================================= -->
+    <!-- SECTION 11: METHODS                                       -->
+    <!-- ========================================================= -->
     <section id="methods">
-      <h2>10. String, List &amp; Dict Methods</h2>
-      <pre>s = "  hello zyns  "
-print(s.strip().upper())            # HELLO ZYNS
-print(s.strip().replace("zyns", "3.0"))
-print("a,b,c".split(","))           # [a, b, c]
-print("-".join(["x", "y", "z"]))    # x-y-z
-print("zyns".startswith("zy"))      # True
+      <h2>Built-in Helpers for Text, Lists &amp; Dictionaries</h2>
+      <p>Zyns includes handy dot-methods to clean text, split words, and manage lists or dictionaries without writing extra code.</p>
+      <pre># --- TEXT (STRING) METHODS ---
+raw = "   hello zyns world   "
+clean = raw.strip()                     # Removes spaces at start/end -> "hello zyns world"
+print(clean.upper())                    # "HELLO ZYNS WORLD"
+print(clean.replace("zyns", "3.0"))     # "hello 3.0 world"
+words = clean.split(" ")                # Splits into list: ["hello", "zyns", "world"]
+print("-".join(words))                  # Joins back: "hello-zyns-world"
+print(clean.startswith("hello"))        # True
 
-nums = [1, 2]
-nums.append(3)
-last = nums.pop()                   # 3
+# --- LIST METHODS ---
+tasks = ["Code", "Test"]
+tasks.append("Deploy")                  # Adds "Deploy" to the end
+last_item = tasks.pop()                 # Removes and returns "Deploy"
+print(tasks, "| Popped:", last_item)
 
-d = {"a": 1, "b": 2}
-print(d.keys(), d.values(), d.has("a"))</pre>
-      <p><strong>How it works:</strong> Accessing a method on a string, list, or dict returns a <code>BoundBuiltinMethod</code> that executes native Go string/slice/map operations directly on the target value.</p>
+# --- DICTIONARY METHODS ---
+config = {"theme": "dark", "port": 8080}
+print("Has theme?", config.has("theme"))  # True
+print("Keys:", config.keys())             # ["theme", "port"]
+print("Values:", config.values())         # ["dark", 8080]</pre>
+      <div class="output-box">HELLO ZYNS WORLD
+hello 3.0 world
+hello-zyns-world
+True
+[Code, Test] | Popped: Deploy
+Has theme? True
+Keys: [theme, port]
+Values: [dark, 8080]</div>
     </section>
 
-    <!-- 11. SQLITE -->
+    <!-- ========================================================= -->
+    <!-- SECTION 12: SQLITE                                        -->
+    <!-- ========================================================= -->
     <section id="sqlite">
-      <h2>11. Embedded SQLite Database</h2>
-      <pre>db_open("app.db")
-db_exec("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)")
-db_exec("INSERT INTO users (name) VALUES (?)", ["Alice"])
-rows = db_query("SELECT id, name FROM users")
-for r in rows:
-    print(r["id"], r["name"])</pre>
-      <p><strong>How it works:</strong> Powered by pure-Go <code>modernc.org/sqlite</code> (zero C/DLL dependencies). <code>db_exec</code> runs parameterized statements safely against SQL injection, and <code>db_query</code> returns a list of dictionaries where each column is a key.</p>
+      <h2>Saving Permanent Data with SQLite Database</h2>
+      <p>Normal variables disappear when you close your app. To save customer records, notes, or products permanently on the user's hard drive, use Zyns's built-in <strong>SQLite</strong> database.</p>
+      <pre># 1. Open or create a database file on disk
+db_open("store.db")
+
+# 2. Create a table (only runs if the table does not exist yet)
+db_exec("CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, price REAL)")
+
+# 3. Insert new rows safely using ? placeholders
+db_exec("INSERT INTO products (name, price) VALUES (?, ?)", ["Wireless Mouse", 25.50])
+db_exec("INSERT INTO products (name, price) VALUES (?, ?)", ["Mechanical Keyboard", 79.00])
+
+# 4. Read all rows back as a List of Dictionaries
+items = db_query("SELECT id, name, price FROM products")
+for item in items:
+    print(f"#{item['id']} - {item['name']}: ${item['price']}")</pre>
+      <div class="output-box">#1 - Wireless Mouse: $25.5
+#2 - Mechanical Keyboard: $79</div>
+      <div class="explain-box">
+        <strong class="title">Why use <code>?</code> placeholders in <code>db_exec</code>?</strong>
+        <p style="margin:4px 0;">Instead of gluing user input directly into SQL text, passing values in a list like <code>["Wireless Mouse", 25.50]</code> prevents SQL injection bugs and handles quotes automatically.</p>
+      </div>
     </section>
 
-    <!-- 12. HTTP & JSON -->
+    <!-- ========================================================= -->
+    <!-- SECTION 13: HTTP & JSON                                   -->
+    <!-- ========================================================= -->
     <section id="http">
-      <h2>12. REST HTTP &amp; JSON</h2>
-      <pre>res = http_get("https://jsonplaceholder.typicode.com/todos/1")
-if res["ok"]:
-    data = json_parse(res["body"])
-    print(data["title"])
+      <h2>Connecting to the Internet (REST APIs &amp; JSON)</h2>
+      <p>Want to fetch live weather, connect to a Laravel/Node.js backend, or call an AI API? Zyns can send <code>GET</code>, <code>POST</code>, <code>PUT</code>, and <code>DELETE</code> web requests in two lines of code.</p>
+      <pre># 1. Fetch data from a web API (GET request)
+response = http_get("https://jsonplaceholder.typicode.com/users/1")
 
-payload = {"name": "Zyns", "ok": True}
-post_res = http_post("https://httpbin.org/post", payload, {"X-Custom": "1"})
-print(json_stringify(post_res))</pre>
-      <p><strong>How it works:</strong> HTTP builtins return a dictionary containing <code>status</code> (HTTP code), <code>body</code> (string), <code>error</code>, and <code>ok</code> (boolean for 2xx responses). Passing a dict as the body to <code>http_post</code>/<code>http_put</code> automatically serializes it as JSON with <code>Content-Type: application/json</code>.</p>
+if response["ok"]:
+    # Convert the JSON text reply into a Zyns Dictionary
+    user = json_parse(response["body"])
+    print(f"Fetched User: {user['name']} ({user['email']})")
+else:
+    print(f"Network error: {response['error']}")
+
+# 2. Send data to a server (POST request)
+new_order = {"item": "Laptop", "qty": 2}
+headers = {"Authorization": "Bearer my-secret-token"}
+post_reply = http_post("https://httpbin.org/post", new_order, headers)
+print("Server Status Code:", post_reply["status"])</pre>
+      <div class="explain-box">
+        <strong class="title">Understanding the Response Dictionary:</strong>
+        <ul>
+          <li><code>response["ok"]</code> — <code>True</code> if the server replied with success (HTTP 200–299), <code>False</code> otherwise.</li>
+          <li><code>response["status"]</code> — The HTTP status number (like <code>200</code>, <code>404</code>, or <code>500</code>).</li>
+          <li><code>response["body"]</code> — The raw text sent back by the server. Use <code>json_parse(response["body"])</code> to turn JSON text into an easy-to-read Zyns dictionary!</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 13. FILES & OS -->
+    <!-- ========================================================= -->
+    <!-- SECTION 14: FILES & OS                                    -->
+    <!-- ========================================================= -->
     <section id="files">
-      <h2>13. File I/O, OS &amp; Win32 DLL Calls</h2>
-      <pre>write_file("notes.txt", "Line 1\n")
-append_file("notes.txt", "Line 2\n")
-if file_exists("notes.txt"):
-    print(read_file("notes.txt"))
-print(list_dir("."))
+      <h2>Working with Files, Folders &amp; Windows System Commands</h2>
+      <pre># --- READING &amp; WRITING FILES ---
+write_file("logs/app.log", "App started!\n")
+append_file("logs/app.log", "User logged in.\n")
 
+if file_exists("logs/app.log"):
+    content = read_file("logs/app.log")
+    print(content)
+
+# List all files in the current folder
+print("Files here:", list_dir("."))
+
+# --- COMPUTER &amp; OS INFO ---
 info = sys_info()
-print(info["os"], info["arch"], info["cpus"])
-out = sys_exec("echo Hello from shell")
-print(out["output"])
+print(f"Running on {info['os']} ({info['arch']}) with {info['cpus']} CPU cores")
 
-# Direct Windows API call
-win_dll_call("kernel32.dll", "Beep", [800, 150])</pre>
-      <p><strong>How it works:</strong> File builtins wrap Go's <code>os</code> package; <code>sys_exec</code> runs commands via <code>cmd /C</code> (Windows) or <code>sh -c</code> (Linux/macOS); <code>win_dll_call</code> dynamically loads a Windows DLL and invokes the procedure via <code>syscall</code> (returning <code>-1</code> safely on non-Windows).</p>
+# Run a terminal command and capture its output
+cmd = sys_exec("echo Hello from Windows CMD")
+print(cmd["output"])
+
+# Call a native Windows DLL function directly (Beep at 750Hz for 200ms)
+win_dll_call("kernel32.dll", "Beep", [750, 200])</pre>
     </section>
 
-    <!-- 14. UI BASICS -->
+    <!-- ========================================================= -->
+    <!-- SECTION 15: UI BASICS                                     -->
+    <!-- ========================================================= -->
     <section id="ui-basics">
-      <h2>14. Desktop UI (<code>.ui.zyns</code>)</h2>
-      <p>Every <code>.ui.zyns</code> file supports all HTML5 tags, CSS3 properties, Flexbox, Grid, <code>@media</code> queries, external <code>&lt;style src="theme.css"&gt;</code>, and <code>&lt;zyns src="logic.zyns"&gt;</code>.</p>
-      <pre>&lt;div id="box"&gt;
-    &lt;img src="assets/zyns_icon.png" width="48" height="48" /&gt;
-    &lt;input id="inp" type="text" placeholder="Type name..." /&gt;
-    &lt;button id="btn"&gt;Greet&lt;/button&gt;
-    &lt;text id="out"&gt;Waiting...&lt;/text&gt;
+      <h2>Building Desktop Windows (<code>.ui.zyns</code>)</h2>
+      <p>A <code>.ui.zyns</code> file has <strong>3 simple parts</strong> inside one file:</p>
+      <ol>
+        <li><strong>HTML Tags</strong> (like <code>&lt;div&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;button&gt;</code>, <code>&lt;text&gt;</code>) — What appears on the screen. Give every interactive item a unique <code>id="..."</code>.</li>
+        <li><strong><code>&lt;style&gt;...&lt;/style&gt;</code></strong> — Colors, sizes, padding, and Flexbox/Grid layout using standard CSS.</li>
+        <li><strong><code>&lt;zyns&gt;...&lt;/zyns&gt;</code></strong> — Your Zyns code that reacts when buttons are clicked!</li>
+      </ol>
+
+      <h3>Complete Beginner Example: Interactive Greeting App</h3>
+      <p>Save this as <code>greeter.ui.zyns</code> and run <code>zyns greeter.ui.zyns</code>:</p>
+      <pre>&lt;!-- 1. THE VISUAL ELEMENTS --&gt;
+&lt;div id="card"&gt;
+    &lt;h2 id="heading"&gt;Welcome to Zyns UI&lt;/h2&gt;
+    &lt;input id="name_input" type="text" placeholder="Enter your name..." /&gt;
+    &lt;button id="greet_btn"&gt;Say Hello&lt;/button&gt;
+    &lt;text id="result_label"&gt;Your greeting will appear here.&lt;/text&gt;
 &lt;/div&gt;
 
+&lt;!-- 2. THE STYLING (CSS) --&gt;
 &lt;style&gt;
-#box { padding: 24px; display: flex; flex-direction: column; gap: 12px; max-width: 400px; }
-@media (max-width: 600px) { #box { padding: 12px; } }
+body {
+    background: #0d0f14;
+    color: #f3f4f6;
+    font-family: "Segoe UI", sans-serif;
+}
+#card {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 28px;
+    background: #151922;
+    border: 1px solid #262d3d;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+#name_input {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #374151;
+    background: #0d0f14;
+    color: white;
+}
+#greet_btn {
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: #10b981;
+    color: #051610;
+    font-weight: 700;
+    cursor: pointer;
+}
+#result_label {
+    color: #6ee7b7;
+    font-size: 15px;
+}
 &lt;/style&gt;
 
+&lt;!-- 3. THE LOGIC CODE --&gt;
 &lt;zyns&gt;
-def on_greet():
-    #out.text = f"Hello, {#inp.value}!"
-#btn.click(on_greet)
+def handle_click():
+    typed_name = #name_input.value
+    if typed_name == "":
+        #result_label.text = "Please type your name first!"
+    else:
+        #result_label.text = f"Hello, {typed_name}! Have a great day!"
+
+#greet_btn.click(handle_click)
 &lt;/zyns&gt;</pre>
-      <p><strong>How it works:</strong> Zyns starts a local asset server so relative paths like <code>assets/zyns_icon.png</code> load in WebView2. When you click <code>#btn</code>, the browser snapshots all input/checkbox/select states and invokes <code>on_greet()</code> in the Zyns VM, then pushes <code>#out.text</code> back to the DOM.</p>
+
+      <div class="explain-box">
+        <strong class="title">How Zyns Connects HTML and Code (The Magic <code>#id</code> Bridge):</strong>
+        <ul>
+          <li><code>#name_input.value</code> — Reads whatever text the user typed inside <code>&lt;input id="name_input"&gt;</code>.</li>
+          <li><code>#result_label.text = "..."</code> — Instantly changes the text shown inside <code>&lt;text id="result_label"&gt;</code> on the screen!</li>
+          <li><code>#greet_btn.click(handle_click)</code> — Tells Zyns: "Whenever the user clicks <code>#greet_btn</code>, run the <code>handle_click</code> function."</li>
+          <li>You can also change CSS styles live! For example: <code>#result_label.color = "#f59e0b"</code> or <code>#card.background = "#1e293b"</code>.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 15. UI TEMPLATES -->
+    <!-- ========================================================= -->
+    <!-- SECTION 16: DYNAMIC UI TEMPLATES                          -->
+    <!-- ========================================================= -->
     <section id="ui-templates">
-      <h2>15. Dynamic <code>&lt;for&gt;</code>, <code>&lt;if&gt;</code> &amp; <code>&lt;modal&gt;</code></h2>
-      <pre>&lt;for each="item" in="items"&gt;
-    &lt;if cond="item.active"&gt;
-        &lt;div&gt;{index}: {item.name}&lt;/div&gt;
-    &lt;/if&gt;
-&lt;/for&gt;
+      <h2>Dynamic Lists (<code>&lt;for&gt;</code>), Conditions (<code>&lt;if&gt;</code>) &amp; Popups (<code>&lt;modal&gt;</code>)</h2>
+      <p>What if you load 20 tasks from SQLite and want to show all of them on screen? You don't need 20 separate HTML tags—use <code>&lt;for&gt;</code> and call <code>ui_refresh()</code>!</p>
+      <pre>&lt;div id="app"&gt;
+    &lt;h3&gt;My Todo List&lt;/h3&gt;
+    &lt;input id="task_inp" type="text" placeholder="New task..." /&gt;
+    &lt;button id="add_btn"&gt;Add Task&lt;/button&gt;
+    &lt;button id="about_btn"&gt;About App&lt;/button&gt;
 
-&lt;modal id="my_modal"&gt;
-    &lt;h3&gt;Confirmation&lt;/h3&gt;
-    &lt;button id="btn_ok"&gt;Close&lt;/button&gt;
+    &lt;!-- Loops through the 'todos' list in Zyns --&gt;
+    &lt;for each="t" in="todos"&gt;
+        &lt;div class="row"&gt;{index + 1}. {t}&lt;/div&gt;
+    &lt;/for&gt;
+
+    &lt;!-- Only shows when 'is_empty' is True --&gt;
+    &lt;if cond="is_empty"&gt;
+        &lt;p&gt;No tasks yet. Add one above!&lt;/p&gt;
+    &lt;/if&gt;
+&lt;/div&gt;
+
+&lt;!-- Popup Modal Window (Hidden until #about_modal.visible = True) --&gt;
+&lt;modal id="about_modal"&gt;
+    &lt;h3&gt;Todo Manager v1.0&lt;/h3&gt;
+    &lt;p&gt;Built 100% with Zyns!&lt;/p&gt;
+    &lt;button id="close_modal_btn"&gt;Close&lt;/button&gt;
 &lt;/modal&gt;
 
 &lt;zyns&gt;
-items = [{"name": "Task A", "active": True}, {"name": "Task B", "active": False}]
+todos = ["Learn Zyns", "Build a Desktop App"]
+is_empty = False
+
+def add_task():
+    val = #task_inp.value
+    if val != "":
+        todos.append(val)
+        #task_inp.value = ""
+        is_empty = False
+        ui_refresh()   # Re-draws the &lt;for&gt; list on screen!
+
+def open_about():
+    #about_modal.visible = True
+
+def close_about():
+    #about_modal.visible = False
+
+#add_btn.click(add_task)
+#about_btn.click(open_about)
+#close_modal_btn.click(close_about)
 ui_refresh()
 &lt;/zyns&gt;</pre>
-      <p><strong>How it works:</strong> Calling <code>ui_refresh()</code> runs a balanced tag-depth expander over your HTML template using live VM globals (supporting nested <code>&lt;for&gt;</code> and <code>&lt;if&gt;</code>), updates the DOM, and preserves existing input values and canvas drawings.</p>
+      <div class="explain-box">
+        <strong class="title">Key Things to Remember:</strong>
+        <ul>
+          <li>Whenever you add or remove items from a list used by <code>&lt;for&gt;</code>, call <code>ui_refresh()</code> so the screen updates to match your new list.</li>
+          <li><code>&lt;modal id="about_modal"&gt;</code> is hidden by default. Set <code>#about_modal.visible = True</code> to pop it open, and <code>False</code> to close it.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 16. CANVAS & DIALOGS -->
+    <!-- ========================================================= -->
+    <!-- SECTION 17: CANVAS & FILE DIALOGS                         -->
+    <!-- ========================================================= -->
     <section id="ui-canvas">
-      <h2>16. 2D Canvas, Native File Dialogs &amp; Window Controls</h2>
-      <pre>&lt;canvas id="cv" width="320" height="160"&gt;&lt;/canvas&gt;
-&lt;button id="btn_pick"&gt;Open File&lt;/button&gt;
+      <h2>Drawing 2D Graphics (<code>&lt;canvas&gt;</code>) &amp; Native File Pickers</h2>
+      <p>Zyns includes built-in commands to draw charts or games on a <code>&lt;canvas&gt;</code>, open standard Windows "Choose File" dialogs, and resize or rename your window.</p>
+      <pre>&lt;canvas id="chart" width="320" height="160"&gt;&lt;/canvas&gt;
+&lt;button id="open_btn"&gt;Choose a File&lt;/button&gt;
+&lt;text id="file_lbl"&gt;No file chosen&lt;/text&gt;
 
 &lt;zyns&gt;
-canvas_clear("cv")
-canvas_rect("cv", 20, 20, 80, 50, "#10b981")
-canvas_circle("cv", 180, 80, 35, "#06b6d4")
-canvas_line("cv", 10, 140, 300, 140, "#f59e0b")
+# Draw bars and circles on &lt;canvas id="chart"&gt;
+canvas_clear("chart")
+canvas_rect("chart", 20, 40, 50, 100, "#10b981")
+canvas_rect("chart", 90, 20, 50, 120, "#06b6d4")
+canvas_circle("chart", 220, 80, 40, "#f59e0b")
+canvas_line("chart", 10, 145, 300, 145, "#9ca3af")
 
-def on_pick():
-    path = pick_file()
-    if path != "":
-        win_set_title(f"Opened: {path}")
+# Open native OS file picker when button is clicked
+def choose_file():
+    chosen_path = pick_file()
+    if chosen_path != "":
+        #file_lbl.text = chosen_path
+        win_set_title(f"Editing: {chosen_path}")
 
-#btn_pick.click(on_pick)
+#open_btn.click(choose_file)
 &lt;/zyns&gt;</pre>
-      <p><strong>How it works:</strong> Canvas commands queue HTML5 2D context calls (and replay them automatically across <code>ui_refresh()</code>). <code>pick_file()</code> and <code>save_file_dialog()</code> open native Windows Explorer dialogs via <code>comdlg32.dll</code>, while <code>win_set_title</code>, <code>win_resize</code>, and <code>win_close</code> control the host window.</p>
+      <ul>
+        <li><code>pick_file()</code> — Opens the native file open dialog and returns the selected file path (or <code>""</code> if cancelled).</li>
+        <li><code>save_file_dialog()</code> — Opens the native "Save As" dialog and returns the chosen path.</li>
+        <li><code>win_set_title("New Title")</code>, <code>win_resize(1200, 800)</code>, and <code>win_close()</code> control your app window.</li>
+      </ul>
     </section>
 
-    <!-- 17. A-Z REFERENCE -->
+    <!-- ========================================================= -->
+    <!-- SECTION 18: COMPLETE A-Z REFERENCE                        -->
+    <!-- ========================================================= -->
     <section id="az">
-      <h2>17. Complete A–Z Feature Reference</h2>
+      <h2>Complete A–Z Feature Cheat Sheet</h2>
+      <p>Quickly look up any keyword, builtin function, or CLI command in Zyns:</p>
       <div class="az-grid">
-        <div class="az-item"><strong>append(list, val) / .append()</strong><span>Append item to a list.</span></div>
-        <div class="az-item"><strong>append_file(path, text)</strong><span>Append text to a file.</span></div>
-        <div class="az-item"><strong>canvas_clear / rect / circle / line</strong><span>Draw 2D graphics on &lt;canvas&gt;.</span></div>
-        <div class="az-item"><strong>class / __init__ / self</strong><span>Object-oriented classes and methods.</span></div>
-        <div class="az-item"><strong>db_open / db_exec / db_query</strong><span>Embedded pure-Go SQLite database.</span></div>
-        <div class="az-item"><strong>def / return</strong><span>Define functions and return values.</span></div>
-        <div class="az-item"><strong>delete_file / file_exists / list_dir</strong><span>File system inspection and removal.</span></div>
-        <div class="az-item"><strong>env_get / env_set</strong><span>Read and set environment variables.</span></div>
-        <div class="az-item"><strong>f"..." (f-strings)</strong><span>Inline expression string interpolation.</span></div>
-        <div class="az-item"><strong>float / int / str / len</strong><span>Type conversion and length helpers.</span></div>
-        <div class="az-item"><strong>for / while / break / continue</strong><span>Iteration and loop control.</span></div>
-        <div class="az-item"><strong>http_get / post / put / delete</strong><span>Built-in REST HTTP client.</span></div>
-        <div class="az-item"><strong>if / elif / else / and / or / not</strong><span>Conditional branching &amp; boolean logic.</span></div>
-        <div class="az-item"><strong>import "module"</strong><span>Import local or zyns_modules packages.</span></div>
-        <div class="az-item"><strong>input(prompt) / print(...)</strong><span>Terminal I/O.</span></div>
-        <div class="az-item"><strong>json_parse / json_stringify</strong><span>Convert between JSON and Zyns dicts/lists.</span></div>
-        <div class="az-item"><strong>lambda args: expr</strong><span>Inline anonymous functions.</span></div>
-        <div class="az-item"><strong>pick_file / save_file_dialog</strong><span>Native OS open/save file pickers.</span></div>
-        <div class="az-item"><strong>range(start, end, step)</strong><span>Generate numeric ranges.</span></div>
-        <div class="az-item"><strong>read_file / write_file</strong><span>Read and write files on disk.</span></div>
-        <div class="az-item"><strong>spawn(fn) / sleep(ms)</strong><span>Thread-safe background goroutines.</span></div>
-        <div class="az-item"><strong>sys_exec / sys_info</strong><span>Run shell commands and inspect host OS.</span></div>
-        <div class="az-item"><strong>time()</strong><span>Current Unix timestamp in seconds.</span></div>
-        <div class="az-item"><strong>try / except / raise</strong><span>Structured exception handling.</span></div>
-        <div class="az-item"><strong>ui_refresh() / #id.prop</strong><span>Reactive DOM updates &amp; event bindings.</span></div>
-        <div class="az-item"><strong>win_dll_call(dll, proc, args)</strong><span>Direct Windows DLL API invocation.</span></div>
-        <div class="az-item"><strong>win_set_title / resize / close</strong><span>Programmatic UI window controls.</span></div>
-        <div class="az-item"><strong>zyns init / start / build / debug</strong><span>Project CLI, hot-reload, .exe bundler &amp; debugger.</span></div>
+        <div class="az-item"><strong>append(list, val) / .append()</strong><span>Adds a new item to the end of a list.</span></div>
+        <div class="az-item"><strong>append_file(path, text)</strong><span>Adds text to the end of an existing file without erasing it.</span></div>
+        <div class="az-item"><strong>canvas_clear / rect / circle / line</strong><span>Clears or draws 2D rectangles, circles, and lines on a &lt;canvas&gt;.</span></div>
+        <div class="az-item"><strong>class / __init__ / self</strong><span>Creates reusable object blueprints with properties and methods.</span></div>
+        <div class="az-item"><strong>db_open / db_exec / db_query</strong><span>Opens a local SQLite database, runs SQL commands, and fetches rows.</span></div>
+        <div class="az-item"><strong>def / return</strong><span>Creates a reusable function and returns a result back.</span></div>
+        <div class="az-item"><strong>delete_file / file_exists / list_dir</strong><span>Deletes a file, checks if a file exists, or lists files in a folder.</span></div>
+        <div class="az-item"><strong>env_get / env_set</strong><span>Reads or updates system environment variables.</span></div>
+        <div class="az-item"><strong>f"..." (f-strings)</strong><span>Embeds variables or math directly inside quotes using {var}.</span></div>
+        <div class="az-item"><strong>float / int / str / len</strong><span>Converts values between decimal, whole number, text, or gets length.</span></div>
+        <div class="az-item"><strong>for / while / break / continue</strong><span>Repeats code over lists/ranges or while a condition stays True.</span></div>
+        <div class="az-item"><strong>http_get / post / put / delete</strong><span>Sends REST web requests to APIs and returns status + body.</span></div>
+        <div class="az-item"><strong>if / elif / else / and / or / not</strong><span>Makes decisions and combines True/False conditions.</span></div>
+        <div class="az-item"><strong>import "module"</strong><span>Loads code from another .zyns file or zyns_modules/ package.</span></div>
+        <div class="az-item"><strong>input(prompt) / print(...)</strong><span>Reads user typing from terminal or prints text to terminal.</span></div>
+        <div class="az-item"><strong>json_parse / json_stringify</strong><span>Converts JSON strings into Zyns dicts/lists and back again.</span></div>
+        <div class="az-item"><strong>lambda args: expr</strong><span>Creates a quick, single-line anonymous function.</span></div>
+        <div class="az-item"><strong>pick_file / save_file_dialog</strong><span>Opens native OS "Open File" and "Save File" windows.</span></div>
+        <div class="az-item"><strong>range(start, end, step)</strong><span>Generates a sequence of numbers for loops.</span></div>
+        <div class="az-item"><strong>read_file / write_file</strong><span>Reads text from a file or saves text into a new file.</span></div>
+        <div class="az-item"><strong>spawn(fn) / sleep(ms)</strong><span>Runs a function in a background thread or pauses for milliseconds.</span></div>
+        <div class="az-item"><strong>sys_exec / sys_info</strong><span>Runs terminal commands and checks OS, CPU, and architecture info.</span></div>
+        <div class="az-item"><strong>time()</strong><span>Returns the current Unix time in seconds.</span></div>
+        <div class="az-item"><strong>try / except / raise</strong><span>Catches runtime errors safely so your app never crashes.</span></div>
+        <div class="az-item"><strong>ui_refresh() / #id.prop</strong><span>Updates &lt;for&gt;/&lt;if&gt; UI blocks and reads/writes HTML element properties.</span></div>
+        <div class="az-item"><strong>win_dll_call(dll, proc, args)</strong><span>Calls low-level Windows DLL functions directly from Zyns.</span></div>
+        <div class="az-item"><strong>win_set_title / resize / close</strong><span>Changes the desktop window title, size, or closes the window.</span></div>
+        <div class="az-item"><strong>zyns init / start / build / debug</strong><span>Creates projects, runs hot-reload, builds .exe files, and debugs code.</span></div>
       </div>
     </section>
   </main>
