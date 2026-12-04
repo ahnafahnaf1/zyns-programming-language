@@ -438,10 +438,15 @@ Hello Ahnaf! Welcome to Zyns.</div>
       <pre>mkdir my-desktop-app
 cd my-desktop-app
 zyns init</pre>
-      <p><strong>What <code>zyns init</code> does:</strong> It automatically creates two files in your folder:</p>
+      <p><strong>What <code>zyns init</code> creates:</strong> A complete, organized folder structure so your UI, styles, logic, and environment variables stay clean and easy to maintain:</p>
       <ul>
-        <li><code>zyns.json</code> — The settings file for your app (window title, width, height, and app name).</li>
-        <li><code>index.ui.zyns</code> — Your app's visual screen and logic code.</li>
+        <li><code>zyns.json</code> — App settings (<code>entry: "index.ui.zyns"</code>, window title, width, height, hot-reload, build output).</li>
+        <li><code>.env</code> &amp; <code>.gitignore</code> — Environment variables (loaded automatically with <code>env_load()</code>).</li>
+        <li><code>index.ui.zyns</code> — Your main entry UI layout linking <code>styles/theme.css</code> and <code>src/app.zyns</code>.</li>
+        <li><code>styles/theme.css</code> — Separated CSS styles for your UI.</li>
+        <li><code>src/app.zyns</code> &amp; <code>src/utils.zyns</code> — Separated application logic and reusable helper modules.</li>
+        <li><code>assets/</code> — Folder for images, logos, and <code>.ico</code> files.</li>
+        <li><code>llms.txt</code> &amp; <code>DEVELOPER_GUIDE.md</code> — Built-in AI instruction file and developer guide explaining every folder and command.</li>
       </ul>
 
       <p>Now launch your desktop app by typing:</p>
@@ -812,6 +817,10 @@ if file_exists("logs/app.log"):
 
 # List all files in the current folder
 print("Files here:", list_dir("."))
+
+# --- READING .ENV FILES ---
+env = env_load(".env")
+print("App:", env["APP_NAME"], "Mode:", env_get("APP_ENV"))
 
 # --- COMPUTER &amp; OS INFO ---
 info = sys_info()
