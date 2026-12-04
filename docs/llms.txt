@@ -139,6 +139,7 @@ OS & Low-Level System:
 - sys_info() -> {"os": str, "arch": str, "cpus": num, "hostname": str, "cwd": str}
 - env_get(key) -> string
 - env_set(key, val) -> bool
+- env_load([path]) -> loads .env file (default ".env") into OS env and returns dict of key/values
 - win_dll_call(dll_name, proc_name, [args_list]) -> number (Windows only, returns -1 on non-Windows)
 
 ================================================================

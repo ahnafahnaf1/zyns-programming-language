@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +16,9 @@ import (
 	"strings"
 	"time"
 )
+
+//go:embed docs/llms.txt
+var embeddedLLMsTxt string
 
 type WindowConfig struct {
 	Title     string `json:"title"`
@@ -65,34 +69,138 @@ func defaultZynsConfig(dirName string) ZynsConfig {
 	}
 }
 
+func writeIfMissing(path, content string) bool {
+	if _, err := os.Stat(path); err == nil {
+		return false
+	}
+	_ = os.MkdirAll(filepath.Dir(path), 0755)
+	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+		fmt.Printf("InitError: cannot write %s: %v\n", path, err)
+		return false
+	}
+	return true
+}
+
 func cmdInitProject() {
 	cwd, _ := os.Getwd()
 	dirName := filepath.Base(cwd)
 
-	cfgPath := filepath.Join(cwd, "zyns.json")
-	if _, err := os.Stat(cfgPath); err == nil {
-		fmt.Println("zyns.json already exists in this directory.")
-	} else {
-		cfg := defaultZynsConfig(dirName)
-		data, err := json.MarshalIndent(cfg, "", "  ")
-		if err != nil {
-			fmt.Printf("InitError: %v\n", err)
-			return
-		}
-		if err := os.WriteFile(cfgPath, data, 0644); err != nil {
-			fmt.Printf("InitError: cannot write zyns.json: %v\n", err)
-			return
-		}
-		fmt.Println("Created zyns.json (entry: index.ui.zyns)")
+	// 1. Create folders
+	for _, dir := range []string{"src", "styles", "assets"} {
+		_ = os.MkdirAll(filepath.Join(cwd, dir), 0755)
 	}
 
-	entryPath := filepath.Join(cwd, "index.ui.zyns")
-	if _, err := os.Stat(entryPath); err != nil {
-		starterUI := `<div id="app">
+	// 2. zyns.json
+	cfg := defaultZynsConfig(dirName)
+	cfg.Build.Output = "dist/" + strings.ReplaceAll(cfg.Name, " ", "_") + ".exe"
+	cfgData, _ := json.MarshalIndent(cfg, "", "  ")
+	if writeIfMissing(filepath.Join(cwd, "zyns.json"), string(cfgData)+"\n") {
+		fmt.Println("  + zyns.json (project config & entry: index.ui.zyns)")
+	}
+
+	// 3. .env & .gitignore
+	envContent := fmt.Sprintf(`# Environment variables for %s
+# Loaded automatically in src/app.zyns using env_load()
+APP_NAME="%s"
+APP_ENV="development"
+DB_PATH="app.db"
+API_URL="https://jsonplaceholder.typicode.com/todos/1"
+`, dirName, dirName)
+	if writeIfMissing(filepath.Join(cwd, ".env"), envContent) {
+		fmt.Println("  + .env (environment variables)")
+	}
+
+	gitignoreContent := `.env
+*.db
+*.exe
+dist/
+zyns_modules/
+`
+	if writeIfMissing(filepath.Join(cwd, ".gitignore"), gitignoreContent) {
+		fmt.Println("  + .gitignore")
+	}
+
+	// 4. styles/theme.css (Separated CSS)
+	cssContent := `* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #121418;
+    color: #f3f4f6;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+#app {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+#card {
+    background: #1a1d24;
+    border: 1px solid #2a2f3a;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+#badge { font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.6px; }
+#title { margin: 0; font-size: 28px; color: #ffffff; }
+#sub { margin: 0; font-size: 14px; color: #9ca3af; }
+#env_tag { font-size: 12px; color: #06b6d4; }
+#counter_row { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+#btn_inc { background: #10b981; color: #07140f; font-weight: 700; }
+#lbl_count { font-size: 15px; color: #e5e7eb; }
+`
+	if writeIfMissing(filepath.Join(cwd, "styles", "theme.css"), cssContent) {
+		fmt.Println("  + styles/theme.css (UI styles)")
+	}
+
+	// 5. src/utils.zyns (Reusable helpers)
+	utilsContent := `# Reusable helper functions for your Zyns app
+
+def format_counter(n):
+    return f"Count: {n}"
+`
+	if writeIfMissing(filepath.Join(cwd, "src", "utils.zyns"), utilsContent) {
+		fmt.Println("  + src/utils.zyns (helper module)")
+	}
+
+	// 6. src/app.zyns (Separated UI logic + .env loading)
+	appZynsContent := `# Main application logic
+import "src/utils.zyns"
+
+# Load .env file into environment variables
+env = env_load(".env")
+app_name = env_get("APP_NAME")
+app_env = env_get("APP_ENV")
+
+if app_name != "":
+    #title.text = app_name
+if app_env != "":
+    #env_tag.text = f"Environment: {app_env}"
+
+count = 0
+
+def on_inc():
+    count = count + 1
+    #lbl_count.text = format_counter(count)
+
+#btn_inc.click(on_inc)
+`
+	if writeIfMissing(filepath.Join(cwd, "src", "app.zyns"), appZynsContent) {
+		fmt.Println("  + src/app.zyns (application logic + env_load)")
+	}
+
+	// 7. index.ui.zyns (Clean HTML entry linking styles/ & src/)
+	indexUIContent := `<div id="app">
     <div id="card">
         <text id="badge">ZYNS PROJECT // HOT-RELOAD READY</text>
         <h1 id="title">Welcome to Zyns</h1>
-        <p id="sub">Edit index.ui.zyns and save — the UI and code reload automatically.</p>
+        <text id="env_tag">Environment: development</text>
+        <p id="sub">Edit index.ui.zyns, styles/theme.css, or src/app.zyns and save — live reload runs automatically.</p>
         <div id="counter_row">
             <button id="btn_inc">Increment Counter</button>
             <text id="lbl_count">Count: 0</text>
@@ -100,51 +208,93 @@ func cmdInitProject() {
     </div>
 </div>
 
-<style>
-#app {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: #121418;
-}
-#card {
-    background: #1a1d24;
-    border: 1px solid #2a2f3a;
-    border-radius: 16px;
-    padding: 32px;
-    max-width: 480px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-#badge { font-size: 11px; font-weight: 700; color: #10b981; }
-#title { margin: 0; font-size: 28px; color: #ffffff; }
-#sub { margin: 0; font-size: 14px; color: #9ca3af; }
-#counter_row { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-#btn_inc { background: #10b981; color: #07140f; font-weight: 700; }
-#lbl_count { font-size: 15px; color: #e5e7eb; }
-</style>
-
-<zyns>
-count = 0
-
-def on_inc():
-    count = count + 1
-    #lbl_count.text = "Count: " + str(count)
-
-#btn_inc.click(on_inc)
-</zyns>
+<style src="styles/theme.css" />
+<zyns src="src/app.zyns" />
 `
-		if err := os.WriteFile(entryPath, []byte(starterUI), 0644); err != nil {
-			fmt.Printf("InitError: cannot write index.ui.zyns: %v\n", err)
-			return
-		}
-		fmt.Println("Created starter index.ui.zyns")
+	if writeIfMissing(filepath.Join(cwd, "index.ui.zyns"), indexUIContent) {
+		fmt.Println("  + index.ui.zyns (entry UI)")
 	}
-	fmt.Println("Run 'zyns start' to launch your project.")
+
+	// 8. assets/README.txt
+	if writeIfMissing(filepath.Join(cwd, "assets", "README.txt"), "Place images (.png, .jpg), icons (.ico), and media files here.\nReference them in HTML as <img src=\"assets/your-image.png\" />\n") {
+		fmt.Println("  + assets/README.txt")
+	}
+
+	// 9. llms.txt (Full AI Instruction File)
+	if writeIfMissing(filepath.Join(cwd, "llms.txt"), embeddedLLMsTxt) {
+		fmt.Println("  + llms.txt (AI context & instructions)")
+	}
+
+	// 10. DEVELOPER_GUIDE.md
+	devGuide := fmt.Sprintf(`# %s — Zyns Developer Guide
+
+Welcome to your Zyns project! Everything is organized cleanly into separate folders so UI, styles, logic, and environment config are easy to maintain.
+
+---
+
+## 1. Folder & File Structure
+
+| Path | Purpose |
+| :--- | :--- |
+| `+"`zyns.json`"+` | Project configuration: entry file (`+"`index.ui.zyns`"+`), window size/title/icon, hot-reload (`+"`watch`"+`), and `+"`build.output`"+`. |
+| `+"`.env`"+` | Secret keys & environment config (`+"`APP_NAME`"+`, `+"`DB_PATH`"+`, `+"`API_URL`"+`). Loaded via `+"`env_load()`"+`. |
+| `+"`index.ui.zyns`"+` | Main entry UI layout (HTML). Links `+"`styles/theme.css`"+` and `+"`src/app.zyns`"+`. |
+| `+"`styles/theme.css`"+` | All CSS styling (Flexbox, Grid, colors, `+"`@media`"+` queries). |
+| `+"`src/app.zyns`"+` | Main Zyns VM logic, `+"`.env`"+` loading, event handlers (`+"`#id.click(fn)`"+`), and database/API calls. |
+| `+"`src/utils.zyns`"+` | Reusable helper functions imported into `+"`src/app.zyns`"+` via `+"`import \"src/utils.zyns\"`"+`. |
+| `+"`assets/`"+` | Images, icons (`+"`.ico`"+`), and media files. Use `+"`<img src=\"assets/logo.png\" />`"+` in HTML. |
+| `+"`llms.txt`"+` | Complete Zyns specification for AI assistants (ChatGPT, Claude, Gemini, Antigravity). |
+
+---
+
+## 2. How to Run, Debug & Build
+
+### Start with Live Hot-Reload
+`+"```powershell"+`
+zyns start
+`+"```"+`
+- Reads `+"`zyns.json`"+`, opens the WebView2 desktop window, and **automatically reloads UI and code** whenever you save any `+"`.ui.zyns`"+`, `+"`.zyns`"+`, or `+"`.css`"+` file.
+
+### Check Syntax
+`+"```powershell"+`
+zyns check index.ui.zyns
+zyns check src/app.zyns
+`+"```"+`
+
+### Debug a CLI Script Step-by-Step
+`+"```powershell"+`
+zyns --debug src/utils.zyns
+`+"```"+`
+
+### Build a Single Standalone `+"`.exe`"+`
+`+"```powershell"+`
+zyns build
+`+"```"+`
+- Bundles `+"`zyns.json`"+`, `+"`index.ui.zyns`"+`, `+"`src/`"+`, `+"`styles/`"+`, `+"`assets/`"+`, and `+"`.env`"+` into `+"`dist/%s.exe`"+`.
+
+---
+
+## 3. How `+"`.env`"+` Works in Zyns
+
+In `+"`src/app.zyns`"+`:
+`+"```python"+`
+env = env_load(".env")        # Loads .env into OS env and returns a dict
+name = env_get("APP_NAME")    # Read via env_get()
+url = env["API_URL"]          # Or read directly from the returned dict
+`+"```"+`
+
+---
+
+## 4. Using AI to Build Faster
+
+Attach or paste **`+"`llms.txt`"+`** into ChatGPT, Claude, Gemini, or Antigravity whenever asking AI to add pages, SQLite tables, or API integrations to this project.
+`, dirName, strings.ReplaceAll(cfg.Name, " ", "_"))
+
+	if writeIfMissing(filepath.Join(cwd, "DEVELOPER_GUIDE.md"), devGuide) {
+		fmt.Println("  + DEVELOPER_GUIDE.md (project & folder guide)")
+	}
+
+	fmt.Println("\nZyns project initialized! Run 'zyns start' to launch with hot-reload.")
 }
 
 func loadZynsConfig(dir string) (*ZynsConfig, error) {

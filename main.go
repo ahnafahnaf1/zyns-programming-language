@@ -1008,6 +1008,8 @@ type LoopContext struct {
 type Compiler struct {
 	constants   []interface{}
 	symbolTable *SymbolTable
+	baseDir     string
+	imported    map[string]bool
 	scopes      []CompilationScope
 	scopeIndex  int
 	loops       []LoopContext
@@ -1223,8 +1225,41 @@ func (c *Compiler) compileStmt(stmt Stmt) {
 		c.emit(OP_RETURN)
 
 	case *ImportStmt:
-		pathIdx := c.addConstant(s.Path)
-		c.emit(OP_IMPORT, pathIdx)
+		base := c.baseDir
+		if base == "" {
+			base = "."
+		}
+		candidates := []string{
+			filepath.Join(base, s.Path),
+			filepath.Join(base, s.Path+".zyns"),
+			filepath.Join(base, "zyns_modules", s.Path),
+			filepath.Join(base, "zyns_modules", s.Path+".zyns"),
+		}
+		var content []byte
+		var foundPath string
+		for _, cand := range candidates {
+			if b, err := os.ReadFile(cand); err == nil {
+				content = b
+				foundPath, _ = filepath.Abs(cand)
+				break
+			}
+		}
+		if foundPath != "" {
+			if c.imported == nil {
+				c.imported = make(map[string]bool)
+			}
+			if !c.imported[foundPath] {
+				c.imported[foundPath] = true
+				toks := Tokenize(string(content))
+				stmts := NewParser(toks).ParseProgram()
+				for _, st := range stmts {
+					c.compileStmt(st)
+				}
+			}
+		} else {
+			pathIdx := c.addConstant(s.Path)
+			c.emit(OP_IMPORT, pathIdx)
+		}
 
 	case *TryStmt:
 		pushTryPos := c.emit(OP_PUSH_TRY, 9999)
@@ -2003,7 +2038,7 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 		// SQLite
 		"db_open", "db_exec", "db_query",
 		// OS & Low-Level System + Concurrency
-		"sys_exec", "sys_info", "env_get", "env_set", "win_dll_call", "sleep", "spawn",
+		"sys_exec", "sys_info", "env_get", "env_set", "env_load", "win_dll_call", "sleep", "spawn",
 	}
 
 	funcs := []BuiltinFunc{
@@ -2331,6 +2366,40 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 			err := os.Setenv(formatValue(args[0]), formatValue(args[1]))
 			return err == nil
 		},
+		// env_load([path]) -> Loads .env file into process env and returns dict
+		func(args []interface{}) interface{} {
+			path := ".env"
+			if len(args) > 0 && formatValue(args[0]) != "" {
+				path = formatValue(args[0])
+			}
+			result := make(map[string]interface{})
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return &ZynsDict{Map: result}
+			}
+			lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+			for _, raw := range lines {
+				line := strings.TrimSpace(raw)
+				if line == "" || strings.HasPrefix(line, "#") {
+					continue
+				}
+				line = strings.TrimPrefix(line, "export ")
+				parts := strings.SplitN(line, "=", 2)
+				if len(parts) != 2 {
+					continue
+				}
+				k := strings.TrimSpace(parts[0])
+				v := strings.TrimSpace(parts[1])
+				if len(v) >= 2 && ((v[0] == '"' && v[len(v)-1] == '"') || (v[0] == '\'' && v[len(v)-1] == '\'')) {
+					v = v[1 : len(v)-1]
+				}
+				if k != "" {
+					_ = os.Setenv(k, v)
+					result[k] = v
+				}
+			}
+			return &ZynsDict{Map: result}
+		},
 		// win_dll_call(dll_name, proc_name, args_list) -> Direct Low-Level Win32 API Call (Windows only)
 		func(args []interface{}) interface{} {
 			return callWinDLL(args)
@@ -2611,6 +2680,7 @@ func runZynsCLIFile(filename string, debugMode bool) {
 	stmts := NewParser(tokens).ParseProgram()
 
 	compiler := NewCompiler(symTable)
+	compiler.baseDir = baseDir
 	mainFn := compiler.Compile(stmts)
 
 	vm := NewVM(mainFn, builtinFuncs, baseDir, symTable)

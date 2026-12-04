@@ -622,7 +622,9 @@ func (app *UIApp) initVM(zynsCode string) {
 	processed := preprocessZynsUIScript(zynsCode)
 	tokens := Tokenize(processed)
 	stmts := NewParser(tokens).ParseProgram()
-	mainFn := NewCompiler(symTable).Compile(stmts)
+	comp := NewCompiler(symTable)
+	comp.baseDir = app.baseDir
+	mainFn := comp.Compile(stmts)
 
 	app.vm = NewVM(mainFn, builtinFuncs, app.baseDir, symTable)
 	app.vm.Run()
