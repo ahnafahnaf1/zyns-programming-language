@@ -37,6 +37,7 @@ type ZynsConfig struct {
 	Version      string            `json:"version"`
 	Entry        string            `json:"entry"`
 	Watch        bool              `json:"watch"`
+	AllowFS      bool              `json:"allowFs,omitempty"`
 	Window       WindowConfig      `json:"window"`
 	Build        BuildConfig       `json:"build"`
 	Dependencies map[string]string `json:"dependencies,omitempty"`
@@ -335,6 +336,9 @@ func cmdStartProject() {
 
 	activeUIOptions = cfg.Window
 	activeWatchMode = cfg.Watch
+	if cfg.AllowFS {
+		allowUnsafeFS = true
+	}
 
 	if strings.HasSuffix(entryPath, ".ui.zyns") {
 		RunZynsUIApp(entryPath)
@@ -563,6 +567,27 @@ func cmdInstallPackage(rawURL string, alias string) {
 		data, err = os.ReadFile(url)
 		if err != nil {
 			fmt.Printf("InstallError: cannot read '%s': %v\n", url, err)
+			return
+		}
+	}
+
+	// Security audit: warn on high-risk system calls before writing module
+	srcText := string(data)
+	var riskyCalls []string
+	for _, risky := range []string{"win_dll_call", "sys_exec", "delete_file"} {
+		if strings.Contains(srcText, risky) {
+			riskyCalls = append(riskyCalls, risky)
+		}
+	}
+	if len(riskyCalls) > 0 {
+		fmt.Printf("SecurityWarning: package '%s' contains high-risk system calls: %s\n",
+			strings.TrimSuffix(name, ".zyns"), strings.Join(riskyCalls, ", "))
+		fmt.Print("Continue installation? (y/N): ")
+		var ans string
+		_, _ = fmt.Scanln(&ans)
+		ans = strings.ToLower(strings.TrimSpace(ans))
+		if ans != "y" && ans != "yes" {
+			fmt.Println("Installation cancelled by user.")
 			return
 		}
 	}

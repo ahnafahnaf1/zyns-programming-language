@@ -140,7 +140,25 @@ OS & Low-Level System:
 - env_get(key) -> string
 - env_set(key, val) -> bool
 - env_load([path]) -> loads .env file (default ".env") into OS env and returns dict of key/values
-- win_dll_call(dll_name, proc_name, [args_list]) -> number (Windows only, returns -1 on non-Windows)
+- win_dll_call(dll_name, proc_name, [args_list]) -> number (Windows only, loads bare system DLLs strictly from System32)
+
+Security & Cryptography Builtins:
+- hash_password(plain_text) -> bcrypt hash string (cost 12)
+- verify_password(plain_text, hashed_str) -> bool (constant-time bcrypt comparison)
+- sha256(text) -> hex-encoded SHA-256 hash
+- hmac_sha256(key, message) -> hex-encoded HMAC-SHA256 signature
+- random_token(length) -> cryptographically secure random hex token (crypto/rand)
+- uuid() -> secure random UUID v4 string
+- encrypt(plain_text, secret_key) -> AES-256-GCM encrypted base64 string (random nonce)
+- decrypt(encrypted_base64, secret_key) -> decrypted plain text (raises catchable try/except error on wrong key or tampering)
+- escape_html(text) -> HTML-escaped string (<, >, &, ", ')
+
+Built-in Security Model:
+- DOM XSS Protection: <for> template interpolations are HTML-escaped by default; #id.text uses textContent (#id.html for explicit raw HTML); on* inline handlers and javascript: URIs are stripped.
+- CSRF & Origin Protection: Local UI server requires X-Zyns-Token (32-byte random hex) on RPC endpoints and restricts CORS to http://127.0.0.1:<port>.
+- File I/O Sandbox: read_file/write_file/append_file/delete_file/list_dir block ../ path traversal outside the app directory unless --allow-fs CLI flag or "allowFs": true in zyns.json is set.
+- SQLite Hardening: db_exec & db_query use prepared statements and block stacked multi-statement queries (;).
+- Safe Package Installer: `zyns install` audits downloaded modules for win_dll_call, sys_exec, delete_file and warns before installing.
 
 ================================================================
 6. DESKTOP UI ENGINE (.ui.zyns)

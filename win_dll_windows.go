@@ -3,8 +3,12 @@
 package main
 
 import (
+	"path/filepath"
+	"strings"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 func callWinDLL(args []interface{}) interface{} {
@@ -14,14 +18,24 @@ func callWinDLL(args []interface{}) interface{} {
 	dllName := formatValue(args[0])
 	procName := formatValue(args[1])
 
-	dll, err := syscall.LoadDLL(dllName)
-	if err != nil {
-		return float64(-1)
+	var proc *windows.LazyProc
+	// Prevent DLL Search Order Hijacking: bare DLL names load strictly from System32
+	if !strings.ContainsAny(dllName, `\/:`) {
+		dll := windows.NewLazySystemDLL(dllName)
+		if err := dll.Load(); err != nil {
+			return float64(-1)
+		}
+		proc = dll.NewProc(procName)
+	} else {
+		cleanPath := filepath.Clean(dllName)
+		dll := windows.NewLazyDLL(cleanPath)
+		if err := dll.Load(); err != nil {
+			return float64(-1)
+		}
+		proc = dll.NewProc(procName)
 	}
-	defer dll.Release()
 
-	proc, err := dll.FindProc(procName)
-	if err != nil {
+	if err := proc.Find(); err != nil {
 		return float64(-2)
 	}
 

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os/exec"
 	"runtime"
+	"strings"
 	"sync"
 )
 
@@ -24,7 +25,7 @@ func (p *browserPlatform) evalJS(js string) {
 
 func (p *browserPlatform) reloadHTML(html string) {
 	p.mu.Lock()
-	p.htmlDoc = html + browserBridgeShim
+	p.htmlDoc = html
 	p.pending = append(p.pending, "window.location.reload();")
 	p.mu.Unlock()
 }
@@ -42,22 +43,38 @@ func (p *browserPlatform) closeWin() {
 	p.evalJS("window.close();")
 }
 
-const browserBridgeShim = `<script>
-window.__zyns_click = function(id, state) {
-	fetch('/__zyns_click', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, state})})
-		.then(r => r.text()).then(js => { if (js) eval(js); });
-};
-window.__zyns_sync = function(state) {
-	fetch('/__zyns_sync', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({state})});
-};
-window.__zyns_ready = function(state) {
-	fetch('/__zyns_ready', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({state})})
-		.then(r => r.text()).then(js => { if (js) eval(js); });
-};
-setInterval(() => {
-	fetch('/__zyns_poll').then(r => r.text()).then(js => { if (js) eval(js); });
-}, 150);
+func buildBrowserBridgeShim(token string) string {
+	return `<script>
+(function() {
+	const ZYNS_TOKEN = ` + fmt.Sprintf("%q", token) + `;
+	window.__zyns_click = function(id, state) {
+		fetch('/__zyns_click', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json', 'X-Zyns-Token': ZYNS_TOKEN},
+			body: JSON.stringify({id, state})
+		}).then(r => r.text()).then(js => { if (js) eval(js); });
+	};
+	window.__zyns_sync = function(state) {
+		fetch('/__zyns_sync', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json', 'X-Zyns-Token': ZYNS_TOKEN},
+			body: JSON.stringify({state})
+		});
+	};
+	window.__zyns_ready = function(state) {
+		fetch('/__zyns_ready', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json', 'X-Zyns-Token': ZYNS_TOKEN},
+			body: JSON.stringify({state})
+		}).then(r => r.text()).then(js => { if (js) eval(js); });
+	};
+	setInterval(() => {
+		fetch('/__zyns_poll', { headers: {'X-Zyns-Token': ZYNS_TOKEN} })
+			.then(r => r.text()).then(js => { if (js) eval(js); });
+	}, 150);
+})();
 </script>`
+}
 
 func (p *browserPlatform) drainJS() string {
 	p.mu.Lock()
@@ -77,12 +94,14 @@ func runBrowserFallbackUI(uiFile string) {
 	app := &UIApp{
 		clickHandlers: make(map[string]*CompiledFunc),
 		domState:      make(map[string]*NodeState),
+		sessionToken:  generateSessionToken(),
 	}
 	bp := &browserPlatform{}
 	app.platform = bp
 	app.loadUIFile(uiFile)
 
-	bp.htmlDoc = app.buildFullHTML() + browserBridgeShim
+	shim := buildBrowserBridgeShim(app.sessionToken)
+	bp.htmlDoc = app.buildFullHTML() + shim
 
 	if activeWatchMode {
 		startProjectWatcher(app.baseDir, func() {
@@ -90,15 +109,47 @@ func runBrowserFallbackUI(uiFile string) {
 		})
 	}
 
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		fmt.Printf("UIError: %v\n", err)
+		return
+	}
+	origin := "http://" + ln.Addr().String()
+
+	setCORS := func(w http.ResponseWriter) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Vary", "Origin")
+		w.Header().Set("Access-Control-Allow-Headers", "X-Zyns-Token, Content-Type")
+	}
+	requireToken := func(w http.ResponseWriter, r *http.Request) bool {
+		setCORS(w)
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return false
+		}
+		if r.Header.Get("X-Zyns-Token") != app.sessionToken {
+			http.Error(w, "403 Forbidden: missing or invalid X-Zyns-Token", http.StatusForbidden)
+			return false
+		}
+		return true
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		setCORS(w)
 		bp.mu.Lock()
 		doc := bp.htmlDoc
+		if !strings.Contains(doc, "ZYNS_TOKEN") {
+			doc += shim
+		}
 		bp.mu.Unlock()
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write([]byte(doc))
 	})
 	mux.HandleFunc("/__zyns_ready", func(w http.ResponseWriter, r *http.Request) {
+		if !requireToken(w, r) {
+			return
+		}
 		var req struct {
 			State map[string]*NodeState `json:"state"`
 		}
@@ -111,6 +162,9 @@ func runBrowserFallbackUI(uiFile string) {
 		_, _ = w.Write([]byte(bp.drainJS()))
 	})
 	mux.HandleFunc("/__zyns_sync", func(w http.ResponseWriter, r *http.Request) {
+		if !requireToken(w, r) {
+			return
+		}
 		var req struct {
 			State map[string]*NodeState `json:"state"`
 		}
@@ -121,6 +175,9 @@ func runBrowserFallbackUI(uiFile string) {
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("/__zyns_click", func(w http.ResponseWriter, r *http.Request) {
+		if !requireToken(w, r) {
+			return
+		}
 		var req struct {
 			ID    string                `json:"id"`
 			State map[string]*NodeState `json:"state"`
@@ -133,23 +190,20 @@ func runBrowserFallbackUI(uiFile string) {
 		_, _ = w.Write([]byte(bp.drainJS()))
 	})
 	mux.HandleFunc("/__zyns_poll", func(w http.ResponseWriter, r *http.Request) {
+		if !requireToken(w, r) {
+			return
+		}
 		_, _ = w.Write([]byte(bp.drainJS()))
 	})
 
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		fmt.Printf("UIError: %v\n", err)
-		return
-	}
-	url := "http://" + ln.Addr().String()
-	fmt.Println("Zyns UI running in browser fallback at:", url)
+	fmt.Println("Zyns UI running in browser fallback at:", origin)
 	switch runtime.GOOS {
 	case "windows":
-		_ = exec.Command("cmd", "/C", "start", "", url).Start()
+		_ = exec.Command("cmd", "/C", "start", "", origin).Start()
 	case "darwin":
-		_ = exec.Command("open", url).Start()
+		_ = exec.Command("open", origin).Start()
 	default:
-		_ = exec.Command("xdg-open", url).Start()
+		_ = exec.Command("xdg-open", origin).Start()
 	}
 	_ = http.Serve(ln, mux)
 }

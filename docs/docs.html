@@ -304,6 +304,7 @@
       <a class="side-link" href="#ui-basics">Building Desktop Windows (.ui.zyns)</a>
       <a class="side-link" href="#ui-templates">Dynamic Lists (&lt;for&gt;, &lt;if&gt;, &lt;modal&gt;)</a>
       <a class="side-link" href="#ui-canvas">Drawing Shapes &amp; File Pickers</a>
+      <a class="side-link" href="#security">Security &amp; Cryptography Builtins</a>
       <a class="side-link" href="#az">Complete A–Z Cheat Sheet</a>
     </div>
   </aside>
@@ -1016,7 +1017,45 @@ def choose_file():
     </section>
 
     <!-- ========================================================= -->
-    <!-- SECTION 18: COMPLETE A-Z REFERENCE                        -->
+    <!-- SECTION 18: SECURITY & CRYPTOGRAPHY                       -->
+    <!-- ========================================================= -->
+    <section id="security">
+      <h2>Security &amp; Cryptography Builtins</h2>
+      <p>Zyns is <strong>secure by default</strong> and includes production-grade cryptography with zero CGO dependencies:</p>
+      <ul>
+        <li><strong>DOM XSS Prevention:</strong> <code>&lt;for&gt;</code> template values are automatically HTML-escaped, <code>#id.text</code> uses <code>textContent</code> (use <code>#id.html</code> only for explicit raw HTML), and inline <code>on*</code> / <code>javascript:</code> attributes are stripped.</li>
+        <li><strong>CSRF &amp; Origin Protection:</strong> Local UI endpoints require a 32-byte random <code>X-Zyns-Token</code> header and restrict CORS to <code>http://127.0.0.1:&lt;port&gt;</code>.</li>
+        <li><strong>File I/O Path Sandbox:</strong> File builtins block <code>../</code> traversal outside the app directory unless <code>--allow-fs</code> or <code>"allowFs": true</code> in <code>zyns.json</code> is set.</li>
+        <li><strong>SQLite Hardening:</strong> Uses prepared statements and blocks stacked multi-statement SQL queries.</li>
+        <li><strong>Safe Win32 &amp; Package Installer:</strong> Bare system DLLs load strictly from <code>System32</code>, and <code>zyns install</code> warns on risky system calls.</li>
+      </ul>
+      <pre># 1. Password Hashing (bcrypt cost 12)
+hashed = hash_password("MySecretPass2026")
+print("Valid:", verify_password("MySecretPass2026", hashed))
+
+# 2. Hashing, HMAC, Tokens &amp; UUID
+print("SHA256:", sha256("hello"))
+print("HMAC:", hmac_sha256("secret", "message"))
+print("Token:", random_token(32))
+print("UUID:", uuid())
+
+# 3. Symmetric Encryption (AES-256-GCM)
+cipher = encrypt("Sensitive Data", "master-key-123")
+print("Encrypted:", cipher)
+print("Decrypted:", decrypt(cipher, "master-key-123"))
+
+# Wrong key raises catchable error
+try:
+    decrypt(cipher, "wrong-key")
+except err:
+    print("Caught:", err)
+
+# 4. Safe HTML Escaping
+print(escape_html("&lt;script&gt;alert(1)&lt;/script&gt;"))</pre>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 19: COMPLETE A-Z REFERENCE                        -->
     <!-- ========================================================= -->
     <section id="az">
       <h2>Complete A–Z Feature Cheat Sheet</h2>
@@ -1026,13 +1065,17 @@ def choose_file():
         <div class="az-item"><strong>append_file(path, text)</strong><span>Adds text to the end of an existing file without erasing it.</span></div>
         <div class="az-item"><strong>canvas_clear / rect / circle / line</strong><span>Clears or draws 2D rectangles, circles, and lines on a &lt;canvas&gt;.</span></div>
         <div class="az-item"><strong>class / __init__ / self</strong><span>Creates reusable object blueprints with properties and methods.</span></div>
-        <div class="az-item"><strong>db_open / db_exec / db_query</strong><span>Opens a local SQLite database, runs SQL commands, and fetches rows.</span></div>
+        <div class="az-item"><strong>db_open / db_exec / db_query</strong><span>Opens a local SQLite database, runs prepared SQL commands, and fetches rows.</span></div>
         <div class="az-item"><strong>def / return</strong><span>Creates a reusable function and returns a result back.</span></div>
-        <div class="az-item"><strong>delete_file / file_exists / list_dir</strong><span>Deletes a file, checks if a file exists, or lists files in a folder.</span></div>
-        <div class="az-item"><strong>env_get / env_set</strong><span>Reads or updates system environment variables.</span></div>
+        <div class="az-item"><strong>delete_file / file_exists / list_dir</strong><span>Deletes a file, checks if a file exists, or lists files in a folder (sandboxed).</span></div>
+        <div class="az-item"><strong>encrypt / decrypt</strong><span>AES-256-GCM authenticated encryption &amp; decryption.</span></div>
+        <div class="az-item"><strong>env_get / env_set / env_load</strong><span>Reads, updates, and loads <code>.env</code> environment variables.</span></div>
+        <div class="az-item"><strong>escape_html(text)</strong><span>Escapes <code>&lt; &gt; &amp; " '</code> to prevent XSS.</span></div>
         <div class="az-item"><strong>f"..." (f-strings)</strong><span>Embeds variables or math directly inside quotes using {var}.</span></div>
         <div class="az-item"><strong>float / int / str / len</strong><span>Converts values between decimal, whole number, text, or gets length.</span></div>
         <div class="az-item"><strong>for / while / break / continue</strong><span>Repeats code over lists/ranges or while a condition stays True.</span></div>
+        <div class="az-item"><strong>hash_password / verify_password</strong><span>Bcrypt password hashing (cost 12) and constant-time verification.</span></div>
+        <div class="az-item"><strong>hmac_sha256 / sha256</strong><span>Cryptographic SHA-256 hashing and HMAC-SHA256 signatures.</span></div>
         <div class="az-item"><strong>http_get / post / put / delete</strong><span>Sends REST web requests to APIs and returns status + body.</span></div>
         <div class="az-item"><strong>if / elif / else / and / or / not</strong><span>Makes decisions and combines True/False conditions.</span></div>
         <div class="az-item"><strong>import "module"</strong><span>Loads code from another .zyns file or zyns_modules/ package.</span></div>

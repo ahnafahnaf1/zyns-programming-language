@@ -3,10 +3,18 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"os"
@@ -19,6 +27,7 @@ import (
 	"time"
 	"unicode"
 
+	"golang.org/x/crypto/bcrypt"
 	_ "modernc.org/sqlite"
 )
 
@@ -1616,6 +1625,24 @@ func callBuiltinTypeMethod(target interface{}, name string, args []interface{}) 
 	return nil
 }
 
+type zynsPanic struct {
+	msg string
+}
+
+func (vm *VM) callBuiltinSafe(fn BuiltinFunc, args []interface{}) (res interface{}, raised bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			if zp, ok := r.(zynsPanic); ok {
+				vm.raiseError(zp.msg)
+				raised = true
+				return
+			}
+			panic(r)
+		}
+	}()
+	return fn(args), false
+}
+
 func (vm *VM) raiseError(errVal interface{}) bool {
 	if len(vm.tryHandlers) > 0 {
 		h := vm.tryHandlers[len(vm.tryHandlers)-1]
@@ -1811,7 +1838,10 @@ func (vm *VM) Run() {
 				args := make([]interface{}, numArgs)
 				copy(args, vm.stack[vm.sp-numArgs:vm.sp])
 				vm.sp -= numArgs + 1
-				vm.push(fn(args))
+				res, raised := vm.callBuiltinSafe(fn, args)
+				if !raised {
+					vm.push(res)
+				}
 
 			case *BoundBuiltinMethod:
 				args := make([]interface{}, numArgs)
@@ -2023,6 +2053,96 @@ func (vm *VM) Run() {
 // ==========================================
 
 var activeDB *sql.DB
+var allowUnsafeFS = false
+
+func resolveSafePath(rawPath string) string {
+	clean := filepath.Clean(rawPath)
+	if allowUnsafeFS {
+		return clean
+	}
+	base := "."
+	if lastCreatedVM != nil && lastCreatedVM.baseDir != "" {
+		base = lastCreatedVM.baseDir
+	}
+	absBase, err := filepath.Abs(base)
+	if err != nil {
+		panic(zynsPanic{msg: fmt.Sprintf("SecurityError: invalid base directory: %v", err)})
+	}
+	var absTarget string
+	if filepath.IsAbs(clean) {
+		absTarget = clean
+	} else {
+		absTarget, err = filepath.Abs(filepath.Join(absBase, clean))
+		if err != nil {
+			panic(zynsPanic{msg: fmt.Sprintf("SecurityError: invalid path '%s'", rawPath)})
+		}
+	}
+	rel, err := filepath.Rel(absBase, absTarget)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		panic(zynsPanic{msg: fmt.Sprintf("SecurityError: path traversal blocked for '%s' (use --allow-fs to override)", rawPath)})
+	}
+	return absTarget
+}
+
+func hasMultipleSQLStatements(query string) bool {
+	inSingle := false
+	inDouble := false
+	foundSemi := false
+	n := len(query)
+	for i := 0; i < n; i++ {
+		c := query[i]
+		if inSingle {
+			if c == '\'' {
+				if i+1 < n && query[i+1] == '\'' {
+					i++
+				} else {
+					inSingle = false
+				}
+			}
+			continue
+		}
+		if inDouble {
+			if c == '"' {
+				if i+1 < n && query[i+1] == '"' {
+					i++
+				} else {
+					inDouble = false
+				}
+			}
+			continue
+		}
+		if c == '-' && i+1 < n && query[i+1] == '-' {
+			for i < n && query[i] != '\n' {
+				i++
+			}
+			continue
+		}
+		if c == '/' && i+1 < n && query[i+1] == '*' {
+			i += 2
+			for i+1 < n && !(query[i] == '*' && query[i+1] == '/') {
+				i++
+			}
+			i++
+			continue
+		}
+		if c == '\'' {
+			inSingle = true
+			continue
+		}
+		if c == '"' {
+			inDouble = true
+			continue
+		}
+		if c == ';' {
+			foundSemi = true
+			continue
+		}
+		if foundSemi && !unicode.IsSpace(rune(c)) {
+			return true
+		}
+	}
+	return false
+}
 
 func createBuiltins() ([]BuiltinFunc, []string) {
 	reader := bufio.NewReader(os.Stdin)
@@ -2039,6 +2159,8 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 		"db_open", "db_exec", "db_query",
 		// OS & Low-Level System + Concurrency
 		"sys_exec", "sys_info", "env_get", "env_set", "env_load", "win_dll_call", "sleep", "spawn",
+		// Security & Cryptography
+		"hash_password", "verify_password", "sha256", "hmac_sha256", "random_token", "uuid", "encrypt", "decrypt", "escape_html",
 	}
 
 	funcs := []BuiltinFunc{
@@ -2199,10 +2321,11 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 			return executeHTTP(httpClient, "DELETE", formatValue(args[0]), nil, headers)
 		},
 
-		// --- FILE I/O ---
+		// --- FILE I/O (Path-Traversal Sandboxed) ---
 		// read_file(path)
 		func(args []interface{}) interface{} {
-			data, err := os.ReadFile(formatValue(args[0]))
+			safePath := resolveSafePath(formatValue(args[0]))
+			data, err := os.ReadFile(safePath)
 			if err != nil {
 				return ""
 			}
@@ -2210,17 +2333,18 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 		},
 		// write_file(path, content)
 		func(args []interface{}) interface{} {
-			path := formatValue(args[0])
+			safePath := resolveSafePath(formatValue(args[0]))
 			content := formatValue(args[1])
-			_ = os.MkdirAll(filepath.Dir(path), 0755)
-			err := os.WriteFile(path, []byte(content), 0644)
+			_ = os.MkdirAll(filepath.Dir(safePath), 0755)
+			err := os.WriteFile(safePath, []byte(content), 0644)
 			return err == nil
 		},
 		// append_file(path, content)
 		func(args []interface{}) interface{} {
-			path := formatValue(args[0])
+			safePath := resolveSafePath(formatValue(args[0]))
 			content := formatValue(args[1])
-			f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+			_ = os.MkdirAll(filepath.Dir(safePath), 0755)
+			f, err := os.OpenFile(safePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 			if err != nil {
 				return false
 			}
@@ -2230,12 +2354,14 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 		},
 		// file_exists(path)
 		func(args []interface{}) interface{} {
-			_, err := os.Stat(formatValue(args[0]))
+			safePath := resolveSafePath(formatValue(args[0]))
+			_, err := os.Stat(safePath)
 			return err == nil
 		},
 		// delete_file(path)
 		func(args []interface{}) interface{} {
-			err := os.Remove(formatValue(args[0]))
+			safePath := resolveSafePath(formatValue(args[0]))
+			err := os.Remove(safePath)
 			return err == nil
 		},
 		// list_dir(path)
@@ -2244,7 +2370,8 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 			if len(args) > 0 {
 				dir = formatValue(args[0])
 			}
-			entries, err := os.ReadDir(dir)
+			safeDir := resolveSafePath(dir)
+			entries, err := os.ReadDir(safeDir)
 			if err != nil {
 				return &ZynsList{Items: []interface{}{}}
 			}
@@ -2255,13 +2382,14 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 			return &ZynsList{Items: items}
 		},
 
-		// --- SQLITE DATABASE ---
+		// --- SQLITE DATABASE (Prepared + Stacked-Query Guard) ---
 		// db_open(path)
 		func(args []interface{}) interface{} {
 			if activeDB != nil {
 				activeDB.Close()
 			}
-			db, err := sql.Open("sqlite", formatValue(args[0]))
+			safePath := resolveSafePath(formatValue(args[0]))
+			db, err := sql.Open("sqlite", safePath)
 			if err != nil {
 				return false
 			}
@@ -2274,13 +2402,21 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 				return false
 			}
 			query := formatValue(args[0])
+			if hasMultipleSQLStatements(query) {
+				panic(zynsPanic{msg: "SecurityError: stacked multi-statement SQL queries are blocked in db_exec"})
+			}
 			var sqlArgs []interface{}
 			if len(args) > 1 {
 				if list, ok := args[1].(*ZynsList); ok {
 					sqlArgs = append(sqlArgs, list.Items...)
 				}
 			}
-			_, err := activeDB.Exec(query, sqlArgs...)
+			stmt, err := activeDB.Prepare(query)
+			if err != nil {
+				return false
+			}
+			defer stmt.Close()
+			_, err = stmt.Exec(sqlArgs...)
 			return err == nil
 		},
 		// db_query(sql, [params_list]) -> List of Dicts
@@ -2289,13 +2425,21 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 				return &ZynsList{Items: []interface{}{}}
 			}
 			query := formatValue(args[0])
+			if hasMultipleSQLStatements(query) {
+				panic(zynsPanic{msg: "SecurityError: stacked multi-statement SQL queries are blocked in db_query"})
+			}
 			var sqlArgs []interface{}
 			if len(args) > 1 {
 				if list, ok := args[1].(*ZynsList); ok {
 					sqlArgs = append(sqlArgs, list.Items...)
 				}
 			}
-			rows, err := activeDB.Query(query, sqlArgs...)
+			stmt, err := activeDB.Prepare(query)
+			if err != nil {
+				return &ZynsList{Items: []interface{}{}}
+			}
+			defer stmt.Close()
+			rows, err := stmt.Query(sqlArgs...)
 			if err != nil {
 				return &ZynsList{Items: []interface{}{}}
 			}
@@ -2438,6 +2582,127 @@ func createBuiltins() ([]BuiltinFunc, []string) {
 				}
 			}
 			return false
+		},
+
+		// --- SECURITY & CRYPTOGRAPHY ---
+		// hash_password(plain_text) -> bcrypt cost 12
+		func(args []interface{}) interface{} {
+			if len(args) == 0 {
+				return ""
+			}
+			hash, err := bcrypt.GenerateFromPassword([]byte(formatValue(args[0])), 12)
+			if err != nil {
+				panic(zynsPanic{msg: fmt.Sprintf("CryptoError: bcrypt hash failed: %v", err)})
+			}
+			return string(hash)
+		},
+		// verify_password(plain_text, hashed_str) -> bool
+		func(args []interface{}) interface{} {
+			if len(args) < 2 {
+				return false
+			}
+			err := bcrypt.CompareHashAndPassword([]byte(formatValue(args[1])), []byte(formatValue(args[0])))
+			return err == nil
+		},
+		// sha256(text) -> hex string
+		func(args []interface{}) interface{} {
+			if len(args) == 0 {
+				return ""
+			}
+			sum := sha256.Sum256([]byte(formatValue(args[0])))
+			return hex.EncodeToString(sum[:])
+		},
+		// hmac_sha256(key, message) -> hex string
+		func(args []interface{}) interface{} {
+			if len(args) < 2 {
+				return ""
+			}
+			mac := hmac.New(sha256.New, []byte(formatValue(args[0])))
+			mac.Write([]byte(formatValue(args[1])))
+			return hex.EncodeToString(mac.Sum(nil))
+		},
+		// random_token(length) -> cryptographically secure hex token
+		func(args []interface{}) interface{} {
+			n := 32
+			if len(args) > 0 {
+				if v, ok := args[0].(float64); ok && v > 0 {
+					n = int(v)
+				}
+			}
+			if n > 4096 {
+				n = 4096
+			}
+			buf := make([]byte, n)
+			if _, err := rand.Read(buf); err != nil {
+				panic(zynsPanic{msg: fmt.Sprintf("CryptoError: rand failed: %v", err)})
+			}
+			return hex.EncodeToString(buf)
+		},
+		// uuid() -> UUID v4
+		func(args []interface{}) interface{} {
+			var b [16]byte
+			if _, err := rand.Read(b[:]); err != nil {
+				panic(zynsPanic{msg: fmt.Sprintf("CryptoError: rand failed: %v", err)})
+			}
+			b[6] = (b[6] & 0x0f) | 0x40
+			b[8] = (b[8] & 0x3f) | 0x80
+			return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+		},
+		// encrypt(plain_text, secret_key) -> AES-256-GCM base64
+		func(args []interface{}) interface{} {
+			if len(args) < 2 {
+				panic(zynsPanic{msg: "CryptoError: encrypt(plain_text, secret_key) requires 2 arguments"})
+			}
+			key := sha256.Sum256([]byte(formatValue(args[1])))
+			block, err := aes.NewCipher(key[:])
+			if err != nil {
+				panic(zynsPanic{msg: err.Error()})
+			}
+			gcm, err := cipher.NewGCM(block)
+			if err != nil {
+				panic(zynsPanic{msg: err.Error()})
+			}
+			nonce := make([]byte, gcm.NonceSize())
+			if _, err := rand.Read(nonce); err != nil {
+				panic(zynsPanic{msg: err.Error()})
+			}
+			ct := gcm.Seal(nonce, nonce, []byte(formatValue(args[0])), nil)
+			return base64.StdEncoding.EncodeToString(ct)
+		},
+		// decrypt(encrypted_base64, secret_key) -> plain_text (raises catchable error on failure)
+		func(args []interface{}) interface{} {
+			if len(args) < 2 {
+				panic(zynsPanic{msg: "CryptoError: decrypt(encrypted_base64, secret_key) requires 2 arguments"})
+			}
+			raw, err := base64.StdEncoding.DecodeString(formatValue(args[0]))
+			if err != nil {
+				panic(zynsPanic{msg: "CryptoError: invalid base64 ciphertext"})
+			}
+			key := sha256.Sum256([]byte(formatValue(args[1])))
+			block, err := aes.NewCipher(key[:])
+			if err != nil {
+				panic(zynsPanic{msg: err.Error()})
+			}
+			gcm, err := cipher.NewGCM(block)
+			if err != nil {
+				panic(zynsPanic{msg: err.Error()})
+			}
+			ns := gcm.NonceSize()
+			if len(raw) < ns {
+				panic(zynsPanic{msg: "CryptoError: ciphertext too short or tampered"})
+			}
+			pt, err := gcm.Open(nil, raw[:ns], raw[ns:], nil)
+			if err != nil {
+				panic(zynsPanic{msg: "CryptoError: decryption failed (wrong key or tampered data)"})
+			}
+			return string(pt)
+		},
+		// escape_html(text) -> HTML-escaped string
+		func(args []interface{}) interface{} {
+			if len(args) == 0 {
+				return ""
+			}
+			return html.EscapeString(formatValue(args[0]))
 		},
 	}
 	return funcs, names
@@ -2734,6 +2999,18 @@ func main() {
 	if checkSelfContainedBundle() {
 		return
 	}
+
+	// Filter global security flags like --allow-fs
+	var cleanArgs []string
+	cleanArgs = append(cleanArgs, os.Args[0])
+	for _, a := range os.Args[1:] {
+		if a == "--allow-fs" {
+			allowUnsafeFS = true
+		} else {
+			cleanArgs = append(cleanArgs, a)
+		}
+	}
+	os.Args = cleanArgs
 
 	if len(os.Args) < 2 {
 		fmt.Println("Zyns Programming Language v3.0 (VM + WebView2 UI + SQLite + Debugger)")

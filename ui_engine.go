@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net"
 	"net/http"
 	"os"
@@ -39,6 +42,7 @@ type UIApp struct {
 	cssCode       string
 	baseDir       string
 	assetURL      string
+	sessionToken  string
 	vm            *VM
 	symTable      *SymbolTable
 	clickHandlers map[string]*CompiledFunc
@@ -48,7 +52,18 @@ type UIApp struct {
 	ready         bool
 }
 
+func generateSessionToken() string {
+	var b [32]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return "fallback-token"
+	}
+	return hex.EncodeToString(b[:])
+}
+
 func (app *UIApp) startAssetServer() {
+	if app.sessionToken == "" {
+		app.sessionToken = generateSessionToken()
+	}
 	if app.assetURL != "" || app.baseDir == "" {
 		return
 	}
@@ -56,10 +71,21 @@ func (app *UIApp) startAssetServer() {
 	if err != nil {
 		return
 	}
-	app.assetURL = "http://" + ln.Addr().String() + "/"
+	origin := "http://" + ln.Addr().String()
+	app.assetURL = origin + "/"
 	fs := http.FileServer(http.Dir(app.baseDir))
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Vary", "Origin")
+		w.Header().Set("Access-Control-Allow-Headers", "X-Zyns-Token, Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		fs.ServeHTTP(w, r)
+	})
 	go func() {
-		_ = http.Serve(ln, fs)
+		_ = http.Serve(ln, handler)
 	}()
 }
 
@@ -254,13 +280,13 @@ func (app *UIApp) expandTemplate(markup string, scope map[string]interface{}) st
 						childScope["index"] = float64(idx)
 
 						chunk := app.expandTemplate(inner, childScope)
-						chunk = strings.ReplaceAll(chunk, "{index}", strconv.Itoa(idx))
+						chunk = strings.ReplaceAll(chunk, "{index}", html.EscapeString(strconv.Itoa(idx)))
 						if dict, isDict := item.(*ZynsDict); isDict {
 							for k, v := range dict.Map {
-								chunk = strings.ReplaceAll(chunk, "{"+eachVar+"."+k+"}", formatValue(v))
+								chunk = strings.ReplaceAll(chunk, "{"+eachVar+"."+k+"}", html.EscapeString(formatValue(v)))
 							}
 						}
-						chunk = strings.ReplaceAll(chunk, "{"+eachVar+"}", formatValue(item))
+						chunk = strings.ReplaceAll(chunk, "{"+eachVar+"}", html.EscapeString(formatValue(item)))
 						out.WriteString(chunk)
 					}
 					replacement = out.String()
@@ -292,8 +318,20 @@ func (app *UIApp) expandTemplate(markup string, scope map[string]interface{}) st
 	return markup
 }
 
+func sanitizeHTMLAttributes(markup string) string {
+	// Block inline on* event handlers (e.g. onerror=, onload=, onclick=)
+	inlineEventRe := regexp.MustCompile(`(?is)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)`)
+	markup = inlineEventRe.ReplaceAllString(markup, "")
+
+	// Block javascript: URIs in href/src/action/formaction attributes
+	jsURIRe := regexp.MustCompile(`(?is)\b(href|src|action|formaction)\s*=\s*(["'])\s*javascript:[^"']*["']`)
+	markup = jsURIRe.ReplaceAllString(markup, `$1=$2#blocked$2`)
+	return markup
+}
+
 func (app *UIApp) expandDynamicTags(markup string) string {
 	markup = app.expandTemplate(markup, nil)
+	markup = sanitizeHTMLAttributes(markup)
 
 	// Transform <button ... type="check">Label</button> into real checkbox label
 	chkRe := regexp.MustCompile(`(?is)<button([^>]*\btype=["']check["'][^>]*)>(.*?)</button>`)
@@ -791,6 +829,8 @@ modal > * { max-width: 440px; width: 100%; }
 		const tag = el.tagName.toLowerCase();
 		if (prop === 'text') {
 			el.textContent = String(val);
+		} else if (prop === 'html') {
+			el.innerHTML = String(val);
 		} else if (prop === 'value') {
 			el.value = val;
 		} else if (prop === 'checked') {
